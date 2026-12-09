@@ -10,7 +10,8 @@ export interface TokenItem {
   created_at: string;
   expires_at: string;
   is_used: number | boolean;
-  couidfk: number;
+  couidfk: number | null;
+  proidfk?: number | null;
 }
 
 @Injectable({ providedIn: 'root' })
@@ -63,5 +64,48 @@ export class TokenService {
     return defer(() => this.auth.cliente.get<{ data: { count: string | number }[] }>(this.url, {
       params: { 'aggregate[count]': '*', ...this.filtro(busqueda) }
     })).pipe(map(response => Number(response.data.data[0]?.count ?? 0)));
+  }
+
+  private formatoSql(fecha: Date): string {
+    return fecha.toISOString().slice(0, 19).replace('T', ' ');
+  }
+
+  async generarCodigo(proid: number): Promise<TokenItem> {
+    const alfabeto = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+    let code = '';
+    for (let i = 0; i < 8; i++) {
+      code += alfabeto[Math.floor(Math.random() * alfabeto.length)];
+    }
+    const ahora = new Date();
+    const expira = new Date(ahora.getTime() + 24 * 60 * 60 * 1000);
+    const response = await this.auth.cliente.post<{ data: TokenItem }>(this.url, {
+      code,
+      created_at: this.formatoSql(ahora),
+      expires_at: this.formatoSql(expira),
+      is_used: 0,
+      couidfk: null,
+      proidfk: proid
+    });
+    return response.data.data;
+  }
+
+  async buscarVigente(codigo: string): Promise<TokenItem | null> {
+    const limpio = codigo.trim().toUpperCase();
+    if (!limpio) return null;
+    const response = await this.auth.cliente.get<{ data: TokenItem[] }>(this.url, {
+      params: {
+        filter: JSON.stringify({
+          _and: [
+            { code: { _eq: limpio } },
+            { is_used: { _eq: 0 } }
+          ]
+        }),
+        limit: 1
+      }
+    });
+    const token = response.data.data[0] ?? null;
+    if (!token) return null;
+    if (new Date(token.expires_at).getTime() < Date.now()) return null;
+    return token;
   }
 }

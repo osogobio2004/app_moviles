@@ -1,26 +1,20 @@
-import { Component, Input, OnDestroy, OnInit } from '@angular/core';
+import { Component, OnDestroy, OnInit } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
-import { AlertController, ModalController } from '@ionic/angular';
+import { ActivatedRoute, Router } from '@angular/router';
+import { AlertController } from '@ionic/angular';
 import { firstValueFrom } from 'rxjs';
 import { ProfileService } from '../services/profile';
 import { ImagenesService } from '../services/imagenes';
-
-interface ProfileSave {
-  nickname: string;
-  birthdate: string;
-  avatar: string | null;
-  couidfk: number;
-}
+import { ContextoService } from '../services/contexto';
 
 @Component({
   selector: 'app-profile-form',
   templateUrl: './profile-form.page.html',
   styleUrls: ['./profile-form.page.scss'],
-  standalone: false
+  standalone: false,
 })
 export class ProfileFormPage implements OnInit, OnDestroy {
-  @Input() proid?: number;
-
+  proid?: number;
   profileForm!: FormGroup;
   loading: boolean = false;
   saving: boolean = false;
@@ -32,24 +26,25 @@ export class ProfileFormPage implements OnInit, OnDestroy {
 
   validationMessages: Record<string, Record<string, string>> = {
     nickname: {
-      required: 'El apodo/nickname es obligatorio.',
+      required: 'El apodo/usuario es obligatorio.',
       maxlength: 'El apodo no puede exceder 50 caracteres.'
+    },
+    last_name: {
+      maxlength: 'El apellido no puede exceder 50 caracteres.'
     },
     birthdate: {
       required: 'La fecha de nacimiento es obligatoria.'
-    },
-    couidfk: {
-      required: 'El ID de pareja es obligatorio.',
-      min: 'El ID de pareja debe ser mayor a 0.'
     }
   };
 
   constructor(
     private formBuilder: FormBuilder,
     private alertController: AlertController,
-    private modalController: ModalController,
+    private route: ActivatedRoute,
+    private router: Router,
     private profileService: ProfileService,
-    private imagenesService: ImagenesService
+    private imagenesService: ImagenesService,
+    private contexto: ContextoService
   ) {}
 
   get isEdit(): boolean {
@@ -58,7 +53,15 @@ export class ProfileFormPage implements OnInit, OnDestroy {
 
   async ngOnInit(): Promise<void> {
     this.createForm();
-    if (this.isEdit) {
+    const idParam = this.route.snapshot.paramMap.get('id');
+    if (idParam !== null) {
+      const num = Number(idParam);
+      if (!Number.isNaN(num)) {
+        this.proid = num;
+        await this.loadProfile();
+      }
+    } else if (this.contexto.valor.perfil && this.router.url.includes('/tabs/perfil')) {
+      this.proid = this.contexto.valor.perfil.proid;
       await this.loadProfile();
     }
   }
@@ -67,9 +70,10 @@ export class ProfileFormPage implements OnInit, OnDestroy {
     const today = new Date().toISOString().substring(0, 10);
     this.profileForm = this.formBuilder.group({
       nickname: ['', [Validators.required, Validators.maxLength(50)]],
+      last_name: ['', [Validators.maxLength(50)]],
       birthdate: [today, [Validators.required]],
-      avatar: [''],
-      couidfk: [1, [Validators.required, Validators.min(1)]]
+      gender: [''],
+      avatar: ['']
     });
   }
 
@@ -84,75 +88,62 @@ export class ProfileFormPage implements OnInit, OnDestroy {
 
   private async loadProfile(): Promise<void> {
     if (this.proid === undefined) return;
-
     this.loading = true;
     try {
       const profile = await firstValueFrom(this.profileService.detalle(this.proid));
-
-      let bDate = profile.birthdate;
-      if (bDate && bDate.length > 10) {
-        bDate = bDate.substring(0, 10);
-      }
-
-      this.profileForm.patchValue({
-        nickname: profile.nickname || '',
-        birthdate: bDate || '',
-        avatar: profile.avatar || '',
-        couidfk: Number(profile.couidfk || 1)
-      });
-
+      const birthdateFormatted = profile.birthdate ? String(profile.birthdate).substring(0, 10) : '';
       this.avatarId = profile.avatar ?? null;
       if (this.avatarId) {
-        try {
-          this.mostrarAvatar(await this.imagenesService.obtener(this.avatarId));
-        } catch {
-          if (this.avatarId.startsWith('http://') || this.avatarId.startsWith('https://')) {
-            this.avatarUrl = this.avatarId;
-          } else {
+        if (this.avatarId.startsWith('http://') || this.avatarId.startsWith('https://')) {
+          this.avatarUrl = this.avatarId;
+        } else {
+          try {
+            const blob = await this.imagenesService.obtener(this.avatarId);
+            this.mostrarAvatarBlob(blob);
+          } catch {
             this.mensajeAvatar = 'No fue posible cargar el avatar actual.';
           }
         }
       }
-    } catch (error) {
-      console.error('Error al cargar perfil:', error);
-      const alert = await this.alertController.create({
-        header: 'Error',
-        message: 'No fue posible cargar la información del perfil.',
-        buttons: ['Aceptar']
+
+      this.profileForm.patchValue({
+        nickname: profile.nickname,
+        last_name: profile.last_name ?? '',
+        birthdate: birthdateFormatted,
+        gender: profile.gender ?? '',
+        avatar: profile.avatar ?? ''
       });
-      await alert.present();
+    } catch (error) {
+      console.error('Error al cargar el perfil:', error);
     } finally {
       this.loading = false;
     }
   }
 
   onAvatarSeleccionada(event: Event): void {
-    this.archivoAvatar = (event.target as HTMLInputElement).files?.[0] ?? null;
+    const input = event.target as HTMLInputElement;
+    this.archivoAvatar = input.files?.[0] ?? null;
     if (this.archivoAvatar) {
       this.mensajeAvatar = '';
-      this.mostrarAvatar(this.archivoAvatar);
+      this.mostrarAvatarBlob(this.archivoAvatar);
     }
   }
 
-  private mostrarAvatar(archivo: Blob): void {
+  private mostrarAvatarBlob(archivo: Blob): void {
     if (this.avatarUrl && this.avatarUrl.startsWith('blob:')) {
       URL.revokeObjectURL(this.avatarUrl);
     }
     this.avatarUrl = URL.createObjectURL(archivo);
   }
 
-  async closeModal(): Promise<void> {
-    await this.modalController.dismiss({ saved: false });
-  }
-
   async saveProfile(): Promise<void> {
+    if (this.saving) return;
     if (this.profileForm.invalid) {
       this.profileForm.markAllAsTouched();
       return;
     }
 
     this.saving = true;
-    this.mensajeAvatar = '';
     const values = this.profileForm.value;
 
     try {
@@ -161,45 +152,40 @@ export class ProfileFormPage implements OnInit, OnDestroy {
         this.archivoAvatar = null;
       }
 
-      let bDate = values.birthdate;
-      if (bDate && bDate.length > 10) {
-        bDate = bDate.substring(0, 10);
-      }
-
-      const avatarFinal = this.avatarId ?? (values.avatar?.trim() || null);
-
-      const payload: ProfileSave = {
-        nickname: values.nickname.trim(),
-        birthdate: bDate,
-        avatar: avatarFinal,
-        couidfk: Number(values.couidfk)
+      const payload: Record<string, any> = {
+        nickname: String(values.nickname).trim(),
+        last_name: values.last_name ? String(values.last_name).trim() : null,
+        birthdate: values.birthdate,
+        gender: values.gender || null,
+        avatar: this.avatarId || (values.avatar ? String(values.avatar).trim() : null)
       };
 
       if (this.isEdit && this.proid !== undefined) {
         await firstValueFrom(this.profileService.actualizar(this.proid, payload));
       } else {
-        await firstValueFrom(this.profileService.crear(payload));
+        await firstValueFrom(this.profileService.crear({ ...payload, couidfk: null }));
       }
 
-      const alert = await this.alertController.create({
-        header: this.isEdit ? 'Perfil actualizado' : 'Perfil creado',
-        message: this.isEdit
-          ? 'El perfil y el avatar fueron actualizados correctamente.'
-          : 'El perfil fue registrado exitosamente.',
-        buttons: ['Aceptar']
-      });
-      await alert.present();
-      await alert.onDidDismiss();
+      await this.contexto.recargar();
 
-      await this.modalController.dismiss({ saved: true });
-    } catch (error) {
-      console.error('Error al guardar perfil:', error);
-      const alert = await this.alertController.create({
-        header: 'Error',
-        message: 'No fue posible guardar el perfil. Verifica que el ID de pareja exista.',
+      const alerta = await this.alertController.create({
+        header: this.isEdit ? 'Perfil actualizado' : 'Perfil creado',
+        message: 'Los datos del perfil se guardaron correctamente.',
         buttons: ['Aceptar']
       });
-      await alert.present();
+      await alerta.present();
+      await alerta.onDidDismiss();
+
+      const destino = this.router.url.includes('/tabs/perfil') ? '/tabs/perfil' : '/profile-list';
+      await this.router.navigateByUrl(destino, { replaceUrl: true });
+    } catch (error) {
+      console.error('Error al guardar el perfil:', error);
+      const alerta = await this.alertController.create({
+        header: 'Error',
+        message: 'No fue posible guardar el perfil.',
+        buttons: ['Aceptar']
+      });
+      await alerta.present();
     } finally {
       this.saving = false;
     }

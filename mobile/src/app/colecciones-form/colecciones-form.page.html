@@ -1,4 +1,4 @@
-<ion-header><ion-toolbar color="personalizado"><ion-buttons slot="start"><ion-back-button [defaultHref]="base"></ion-back-button></ion-buttons><ion-title>{{ id === undefined ? 'Crear' : 'Editar' }} {{ config.singular }}</ion-title></ion-toolbar></ion-header>
+<ion-header><ion-toolbar color="lovequest"><ion-buttons slot="start"><ion-back-button [defaultHref]="base"></ion-back-button></ion-buttons><ion-title>{{ id === undefined ? 'Crear' : 'Editar' }} {{ config.singular }}</ion-title></ion-toolbar></ion-header>
 <ion-content class="ion-padding">
   <p *ngIf="mensaje" role="status">{{ mensaje }}</p><p *ngIf="cargando">Cargando...</p>
   <form *ngIf="!cargando && listo" [formGroup]="form" (ngSubmit)="guardar()">

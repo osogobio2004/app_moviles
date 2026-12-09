@@ -1,0 +1,49 @@
+ion-content {
+  /* Trama Topográfica / Puntos en Amatista (#8B5CF6 al 6%) sobre Obsidiana (#0F1117) */
+  --background:
+    radial-gradient(rgba(139, 92, 246, 0.06) 1.5px, transparent 1.5px) 0 0 / 20px 20px,
+    var(--ion-background-color);
+}
+
+.tarjeta-reloj {
+  border-left: 3px solid var(--ion-color-warning);
+}
+
+.tarjeta-hora {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.tarjeta-hora h2 {
+  margin: 0 0 2px;
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--ion-text-color);
+}
+
+.tarjeta-hora p {
+  margin: 0;
+  font-size: 12px;
+  color: var(--ion-color-medium);
+}
+
+.tarjeta-alta {
+  height: calc(100% - 20px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.tarjeta-acceso h3 {
+  margin: 8px 0 0;
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--ion-text-color);
+}
+
+.tarjeta-acceso p {
+  margin: 8px 0 0;
+  font-size: 14px;
+  color: var(--ion-text-color);
+}

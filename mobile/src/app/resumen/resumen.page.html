@@ -1,4 +1,4 @@
-<ion-header><ion-toolbar color="personalizado">
+<ion-header><ion-toolbar color="lovequest">
   <ion-buttons slot="start"><ion-menu-button></ion-menu-button></ion-buttons><ion-title>Resumen</ion-title>
   <ion-buttons slot="end"><ion-button fill="solid" aria-label="Actualizar resumen" (click)="cargar()" [disabled]="cargando"><ion-icon slot="icon-only" name="refresh"></ion-icon></ion-button></ion-buttons>
 </ion-toolbar></ion-header>
@@ -13,10 +13,10 @@
       <ion-col size="6"><ion-card><ion-card-header><ion-card-subtitle>Pedidos</ion-card-subtitle><ion-card-title>{{ resumen.pedidos }}</ion-card-title></ion-card-header></ion-card></ion-col>
     </ion-row></ion-grid>
     <ion-card><ion-card-header><ion-card-title>Estado de los pedidos</ion-card-title></ion-card-header><ion-card-content>
-      <p *ngIf="!resumen.pedidos">Todavía no hay pedidos.</p>
-      <p>Pendientes: {{ resumen.pendientes }}</p><ion-progress-bar color="warning" aria-label="Proporción de pedidos pendientes" [value]="resumen.pedidos ? resumen.pendientes / resumen.pedidos : 0"></ion-progress-bar>
-      <p>Entregados: {{ resumen.entregados }}</p><ion-progress-bar color="success" aria-label="Proporción de pedidos entregados" [value]="resumen.pedidos ? resumen.entregados / resumen.pedidos : 0"></ion-progress-bar>
-      <p>Cancelados: {{ resumen.cancelados }}</p><ion-progress-bar color="danger" aria-label="Proporción de pedidos cancelados" [value]="resumen.pedidos ? resumen.cancelados / resumen.pedidos : 0"></ion-progress-bar>
+      <p *ngIf="!resumen.pedidos">TodavÃ­a no hay pedidos.</p>
+      <p>Pendientes: {{ resumen.pendientes }}</p><ion-progress-bar color="warning" aria-label="ProporciÃ³n de pedidos pendientes" [value]="resumen.pedidos ? resumen.pendientes / resumen.pedidos : 0"></ion-progress-bar>
+      <p>Entregados: {{ resumen.entregados }}</p><ion-progress-bar color="success" aria-label="ProporciÃ³n de pedidos entregados" [value]="resumen.pedidos ? resumen.entregados / resumen.pedidos : 0"></ion-progress-bar>
+      <p>Cancelados: {{ resumen.cancelados }}</p><ion-progress-bar color="danger" aria-label="ProporciÃ³n de pedidos cancelados" [value]="resumen.pedidos ? resumen.cancelados / resumen.pedidos : 0"></ion-progress-bar>
     </ion-card-content></ion-card>
   </ng-container>
 </ion-content>

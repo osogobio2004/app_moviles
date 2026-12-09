@@ -1,10 +1,8 @@
 import { firstValueFrom } from 'rxjs';
 import { ProfileService } from '../services/profile';
 import { Component, OnInit } from '@angular/core';
-import { AlertController, ModalController } from '@ionic/angular';
-import axios from 'axios';
-import { environment } from '../../environments/environment';
-import { ProfileFormPage } from '../profile-form/profile-form.page';
+import { Router } from '@angular/router';
+import { AlertController } from '@ionic/angular';
 
 interface Profile {
   proid: number;
@@ -51,7 +49,7 @@ export class ProfileListPage implements OnInit {
     await this.cargarDatos();
   }
 
-  constructor(private modalController: ModalController,
+  constructor(private router: Router,
     private alertController: AlertController, private profileService: ProfileService) {}
 
   ngOnInit(): void {}
@@ -103,34 +101,11 @@ export class ProfileListPage implements OnInit {
 
 
   async newProfile(): Promise<void> {
-    const modal = await this.modalController.create({
-      component: ProfileFormPage,
-      breakpoints: [0, 0.5, 0.95],
-      initialBreakpoint: 0.95
-    });
-
-    await modal.present();
-
-    const { data } = await modal.onDidDismiss();
-    if (data?.saved) {
-      await this.cargarDatos();
-    }
+    await this.router.navigate(['/profile-form']);
   }
 
   async editProfile(id: number): Promise<void> {
-    const modal = await this.modalController.create({
-      component: ProfileFormPage,
-      componentProps: { proid: id },
-      breakpoints: [0, 0.5, 0.95],
-      initialBreakpoint: 0.95
-    });
-
-    await modal.present();
-
-    const { data } = await modal.onDidDismiss();
-    if (data?.saved) {
-      await this.cargarDatos();
-    }
+    await this.router.navigate(['/profile-form', id]);
   }
 
   async confirmarEliminar(id: number, nickname: string): Promise<void> {

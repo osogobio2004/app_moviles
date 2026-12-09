@@ -1,16 +1,9 @@
+import { Component, OnDestroy } from '@angular/core';
+import { Router } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
+import { ContextoService, EstadoContexto } from '../services/contexto';
+import { ImagenesService } from '../services/imagenes';
 import { Memory, MemoryService } from '../services/memory';
-import { Component, OnInit } from '@angular/core';
-import { AlertController, ModalController } from '@ionic/angular';
-import { MemoryFormPage } from '../memory-form/memory-form.page';
-
-interface ConteoDirectus {
-  count: number | string;
-}
-
-interface ConteoDirectusResponse {
-  data: ConteoDirectus[];
-}
 
 @Component({
   selector: 'app-memory-list',
@@ -18,21 +11,42 @@ interface ConteoDirectusResponse {
   styleUrls: ['./memory-list.page.scss'],
   standalone: false,
 })
-export class MemoryListPage implements OnInit {
+export class MemoryListPage implements OnDestroy {
   memories: Memory[] = [];
+  estado: EstadoContexto = this.contexto.valor;
+  avatarUrl = '';
+  private avatarIdCargado = '';
+  miniaturas: Record<number, string> = {};
 
   busqueda: string = '';
+  orden: 'fecha' | 'az' | 'favoritos' = 'fecha';
   total: number = 0;
   paginaActual: number = 1;
-  porPagina: number = 10;
+  porPagina: number = 9;
 
-  private parametrosBusqueda(): Record<string, string> {
-    const texto = this.busqueda.trim();
-    return texto ? {
-      filter: JSON.stringify({
-        note: { _icontains: texto }
-      })
-    } : {};
+  constructor(
+    private memoryService: MemoryService,
+    private contexto: ContextoService,
+    private imagenesService: ImagenesService,
+    private router: Router
+  ) {}
+
+  async ionViewWillEnter(): Promise<void> {
+    this.estado = await this.contexto.recargar();
+    await Promise.all([this.cargarAvatar(), this.cargarDatos()]);
+  }
+
+  private async cargarAvatar(): Promise<void> {
+    const avatarId = this.estado.perfil?.avatar ?? '';
+    if (!avatarId || avatarId === this.avatarIdCargado) return;
+    try {
+      const blob = await this.imagenesService.obtener(avatarId);
+      if (this.avatarUrl) URL.revokeObjectURL(this.avatarUrl);
+      this.avatarUrl = URL.createObjectURL(blob);
+      this.avatarIdCargado = avatarId;
+    } catch {
+      this.avatarUrl = '';
+    }
   }
 
   async handleInput(event: CustomEvent<{ value?: string | null }>): Promise<void> {
@@ -41,27 +55,55 @@ export class MemoryListPage implements OnInit {
     await this.cargarDatos();
   }
 
-  constructor(private modalController: ModalController,
-    private alertController: AlertController, private memoryService: MemoryService) {}
-
-  ngOnInit(): void {}
-
-  ionViewWillEnter(): void {
-    this.cargarDatos();
+  cambiarOrden(valor: 'fecha' | 'az' | 'favoritos'): void {
+    this.orden = valor;
+    this.paginaActual = 1;
+    void this.cargarDatos();
   }
 
   async cargarDatos(): Promise<void> {
-    await Promise.all([this.cargarTotal(), this.loadMemories()]);
-    this.ajustarPaginaActual();
+    const couidfk = this.estado.perfil?.couidfk ?? null;
+    const soloFavoritos = this.orden === 'favoritos';
+    try {
+      const [total, lista] = await Promise.all([
+        firstValueFrom(this.memoryService.total(this.busqueda, couidfk, soloFavoritos)),
+        firstValueFrom(this.memoryService.listado(this.paginaActual, this.porPagina, this.busqueda, couidfk, this.orden)),
+      ]);
+      this.total = total;
+      this.memories = lista;
+      this.ajustarPaginaActual();
+      void this.cargarMiniaturas(lista);
+    } catch {
+      this.total = 0;
+      this.memories = [];
+    }
   }
 
-  async cargarTotal(): Promise<void> {
-    try {
-      this.total = await firstValueFrom(this.memoryService.total(this.busqueda));
-    } catch (error) {
-      console.error('Error al obtener el total:', error);
-      this.total = 0;
+  private async cargarMiniaturas(lista: Memory[]): Promise<void> {
+    this.limpiarMiniaturas();
+    await Promise.all(
+      lista.map(async (m) => {
+        const fileId = m.images?.[0]?.url;
+        if (!fileId) return;
+        if (fileId.startsWith('http://') || fileId.startsWith('https://')) {
+          this.miniaturas[m.memid] = fileId;
+          return;
+        }
+        try {
+          const blob = await this.imagenesService.obtener(fileId);
+          this.miniaturas[m.memid] = URL.createObjectURL(blob);
+        } catch {
+          // Si falla una miniatura, la tarjeta sigue mostrando el ícono de cámara
+        }
+      })
+    );
+  }
+
+  private limpiarMiniaturas(): void {
+    for (const url of Object.values(this.miniaturas)) {
+      if (url && url.startsWith('blob:')) URL.revokeObjectURL(url);
     }
+    this.miniaturas = {};
   }
 
   private ajustarPaginaActual(): void {
@@ -77,99 +119,34 @@ export class MemoryListPage implements OnInit {
 
   async cambiarPagina(pagina: number): Promise<void> {
     this.paginaActual = pagina;
-    await this.loadMemories();
+    await this.cargarDatos();
   }
 
-  async loadMemories(): Promise<void> {
+  async alternarFavorito(event: Event, memory: Memory): Promise<void> {
+    event.stopPropagation();
+    const nuevo = Boolean(memory.favorite) ? 0 : 1;
     try {
-      this.memories = await firstValueFrom(
-        this.memoryService.listado(this.paginaActual, this.porPagina, this.busqueda)
-      );
-    } catch (error) {
-      console.error('Error al cargar datos:', error);
-      this.memories = [];
+      await firstValueFrom(this.memoryService.actualizar(memory.memid, { favorite: nuevo }));
+      memory.favorite = nuevo;
+      if (this.orden === 'favoritos' && !nuevo) {
+        await this.cargarDatos();
+      }
+    } catch {
+      // No cambiar estado si falló la API
     }
   }
 
-
-  async newMemory(): Promise<void> {
-    const modal = await this.modalController.create({
-      component: MemoryFormPage,
-      breakpoints: [0, 0.5, 0.95],
-      initialBreakpoint: 0.95
-    });
-
-    await modal.present();
-
-    const { data } = await modal.onDidDismiss();
-    if (data?.saved) {
-      await this.cargarDatos();
-    }
+  editar(event: Event, memid: number): void {
+    event.stopPropagation();
+    void this.router.navigate(['/tabs/recuerdos/formulario', memid]);
   }
 
-  async editMemory(id: number): Promise<void> {
-    const modal = await this.modalController.create({
-      component: MemoryFormPage,
-      componentProps: { memid: id },
-      breakpoints: [0, 0.5, 0.95],
-      initialBreakpoint: 0.95
-    });
-
-    await modal.present();
-
-    const { data } = await modal.onDidDismiss();
-    if (data?.saved) {
-      await this.cargarDatos();
-    }
+  verDetalle(memid: number): void {
+    void this.router.navigate(['/tabs/recuerdos/detalle', memid]);
   }
 
-  async confirmarEliminar(id: number, note: string): Promise<void> {
-    const preview = note.length > 30 ? note.substring(0, 30) + '...' : note;
-    const alerta = await this.alertController.create({
-      header: 'Eliminar recuerdo',
-      message: `¿Estás seguro de eliminar el recuerdo "${preview}"?`,
-      buttons: [
-        {
-          text: 'Cancelar',
-          role: 'cancel'
-        },
-        {
-          text: 'Eliminar',
-          role: 'destructive',
-          handler: () => {
-            void this.eliminarMemory(id);
-          }
-        }
-      ]
-    });
-
-    await alerta.present();
-  }
-
-  async eliminarMemory(id: number): Promise<void> {
-    try {
-      await firstValueFrom(this.memoryService.eliminar(id));
-
-      const alerta = await this.alertController.create({
-        header: 'Recuerdo eliminado',
-        message: 'El recuerdo fue eliminado correctamente.',
-        buttons: ['Aceptar']
-      });
-
-      await alerta.present();
-      await alerta.onDidDismiss();
-
-      await this.cargarDatos();
-    } catch (error) {
-      console.error('Error al eliminar recuerdo:', error);
-
-      const alerta = await this.alertController.create({
-        header: 'Error',
-        message: 'No fue posible eliminar el recuerdo. Revisa la conexión y las relaciones del registro.',
-        buttons: ['Aceptar']
-      });
-
-      await alerta.present();
-    }
+  ngOnDestroy(): void {
+    if (this.avatarUrl) URL.revokeObjectURL(this.avatarUrl);
+    this.limpiarMiniaturas();
   }
 }

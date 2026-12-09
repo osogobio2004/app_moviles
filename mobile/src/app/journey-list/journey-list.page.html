@@ -1,33 +1,66 @@
-<app-toolbar nombre="Viajes"></app-toolbar>
+<app-toolbar nombre="Lugares" color="lovequest">
+  <ion-buttons slot="end">
+    <ion-button fill="solid" color="danger" routerLink="/tabs/viajes/formulario" aria-label="Crear aventura">
+      <ion-icon slot="icon-only" name="add"></ion-icon>
+    </ion-button>
+  </ion-buttons>
+</app-toolbar>
 
-<ion-content>
-    <ion-searchbar [value]="busqueda" [debounce]="300" (ionInput)="handleInput($event)" placeholder="Buscar viajes" aria-label="Buscar viajes"></ion-searchbar>
-  <p class="ion-padding" *ngIf="total === 0">No se encontraron viajes.</p>
-  <ion-list>
-    <ion-item *ngFor="let journey of journeys">
-      <ion-label class="ion-text-wrap">
-        <h2>{{ journey.destination }}</h2>
-        <p><strong>Presupuesto:</strong> ${{ journey.budget | number:'1.2-2' }} MXN</p>
-        <p><strong>Fecha planeada:</strong> {{ journey.planned_day | date:'yyyy-MM-dd' }}</p>
-        <p *ngIf="journey.visited_at">
-          <strong>Visitado el:</strong> {{ journey.visited_at | date:'yyyy-MM-dd HH:mm' }}
+<ion-content class="ion-padding">
+  <!-- Cabecera de usuario y XP (Wireframes Pág. 17, 19) -->
+  <ion-card *ngIf="estado.perfil as perfil">
+    <ion-card-content class="cabecera-usuario">
+      <ion-avatar class="avatar-usuario">
+        <img *ngIf="avatarUrl" [src]="avatarUrl" alt="Avatar" />
+        <ion-icon *ngIf="!avatarUrl" name="person-circle" size="large"></ion-icon>
+      </ion-avatar>
+      <div class="info-usuario">
+        <h2>{{ perfil.nickname }}</h2>
+        <ion-progress-bar [value]="estado.progresoXp" color="danger"></ion-progress-bar>
+        <p class="texto-nivel">
+          {{ estado.pareja?.total_xp ?? 0 }} xp
+          <span *ngIf="estado.nivelActual as nivel">· nv. {{ nivel.ranid }} {{ nivel.title }}</span>
         </p>
-        <p><strong>Estado:</strong> {{ getStatusDescription(journey.staidfk) }}</p>
-      </ion-label>
+      </div>
+    </ion-card-content>
+  </ion-card>
 
-      <ion-button fill="clear" color="warning" (click)="editJourney(journey.jouid)" title="Editar">
-        <ion-icon slot="icon-only" name="pencil"></ion-icon>
-      </ion-button>
+  <ion-searchbar
+    [value]="busqueda"
+    [debounce]="300"
+    (ionInput)="handleInput($event)"
+    placeholder="Buscar aventura"
+    aria-label="Buscar aventura"
+  ></ion-searchbar>
 
-      <ion-button fill="clear" color="primary" [routerLink]="['/journey-view', journey.jouid]" title="Ver detalle">
-        <ion-icon slot="icon-only" name="eye"></ion-icon>
-      </ion-button>
+  <!-- Tablero de aventuras -->
+  <ion-card class="tablero-aventuras">
+    <ion-card-header>
+      <div class="tablero-header">
+        <ion-card-title>Tablero de aventuras</ion-card-title>
+        <ion-icon name="map" size="large" color="primary"></ion-icon>
+      </div>
+    </ion-card-header>
+    <ion-card-content>
+      <p *ngIf="total === 0" class="ion-text-center ion-padding">
+        Aún no hay aventuras
+      </p>
 
-      <ion-button fill="clear" color="danger" (click)="confirmarEliminar(journey.jouid, journey.destination)" title="Eliminar">
-        <ion-icon slot="icon-only" name="trash"></ion-icon>
-      </ion-button>
-    </ion-item>
-  </ion-list>
+      <ion-grid *ngIf="journeys.length" class="ion-no-padding">
+        <ion-row>
+          <ion-col size="6" *ngFor="let j of journeys">
+            <div class="nota-aventura" (click)="verDetalle(j.jouid)">
+              <div class="chincheta"></div>
+              <h3>{{ j.destination }}</h3>
+              <p>{{ j.planned_day | date:'dd/MM/yyyy' }}</p>
+              <p *ngIf="j.budget !== null && j.budget !== undefined">${{ j.budget }}</p>
+              <ion-badge *ngIf="j.image" color="warning">Con foto</ion-badge>
+            </div>
+          </ion-col>
+        </ion-row>
+      </ion-grid>
+    </ion-card-content>
+  </ion-card>
 
   <app-paginacion
     [total]="total"
@@ -36,10 +69,4 @@
     [maxPaginasVisibles]="5"
     (paginaCambio)="cambiarPagina($event)"
   ></app-paginacion>
-
-  <ion-fab slot="fixed" vertical="bottom" horizontal="center">
-    <ion-fab-button (click)="newJourney()">
-      <ion-icon name="add"></ion-icon>
-    </ion-fab-button>
-  </ion-fab>
 </ion-content>

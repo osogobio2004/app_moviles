@@ -3,10 +3,8 @@ import { Routes, RouterModule } from '@angular/router';
 import { ProfileFormPage } from './profile-form.page';
 
 const routes: Routes = [
-  {
-    path: '',
-    component: ProfileFormPage
-  }
+  { path: ':id', component: ProfileFormPage },
+  { path: '', component: ProfileFormPage }
 ];
 
 @NgModule({

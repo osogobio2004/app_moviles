@@ -1,5 +1,5 @@
 <ion-header>
-  <ion-toolbar color="personalizado">
+  <ion-toolbar color="lovequest">
     <ion-buttons slot="start">
       <ion-back-button defaultHref="/tabs/productos"></ion-back-button>
     </ion-buttons>
@@ -26,7 +26,7 @@
       </ion-note>
 
       <ion-item>
-        <ion-textarea label="Descripción" labelPlacement="stacked" formControlName="descripcion" autoGrow="true"></ion-textarea>
+        <ion-textarea label="DescripciÃ³n" labelPlacement="stacked" formControlName="descripcion" autoGrow="true"></ion-textarea>
       </ion-item>
 
       <ion-item>
@@ -48,15 +48,15 @@
     <ion-select label="Marca" labelPlacement="stacked" formControlName="marca" interface="popover"><ion-select-option [value]="null">Sin marca</ion-select-option><ion-select-option *ngFor="let marca of marcas" [value]="marca['id']">{{ marca['nombre'] }}</ion-select-option></ion-select>
     <ion-select label="Proveedor" labelPlacement="stacked" formControlName="proveedor" interface="popover"><ion-select-option [value]="null">Sin proveedor</ion-select-option><ion-select-option *ngFor="let proveedor of proveedores" [value]="proveedor['id']">{{ proveedor['nombre'] }}</ion-select-option></ion-select>
     <section>
-      <h2>Categorías</h2>
+      <h2>CategorÃ­as</h2>
       <p *ngIf="mensajeCategorias" role="status">{{ mensajeCategorias }}</p>
-      <ion-button fill="solid" type="button" (click)="agregarCategoria()" aria-label="Agregar categoría"><ion-icon slot="icon-only" name="add"></ion-icon></ion-button>
+      <ion-button fill="solid" type="button" (click)="agregarCategoria()" aria-label="Agregar categorÃ­a"><ion-icon slot="icon-only" name="add"></ion-icon></ion-button>
       <div formArrayName="categorias">
         <ion-item *ngFor="let control of categoriasFA.controls; let i = index">
-          <ion-select label="Categoría" labelPlacement="stacked" [formControlName]="i" interface="popover">
+          <ion-select label="CategorÃ­a" labelPlacement="stacked" [formControlName]="i" interface="popover">
             <ion-select-option *ngFor="let categoria of categorias" [value]="categoria.id">{{ categoria.nombre }}</ion-select-option>
           </ion-select>
-          <ion-button fill="solid" type="button" color="danger" (click)="eliminarCategoria(i)" aria-label="Quitar categoría"><ion-icon slot="icon-only" name="trash"></ion-icon></ion-button>
+          <ion-button fill="solid" type="button" color="danger" (click)="eliminarCategoria(i)" aria-label="Quitar categorÃ­a"><ion-icon slot="icon-only" name="trash"></ion-icon></ion-button>
         </ion-item>
       </div>
     </section>

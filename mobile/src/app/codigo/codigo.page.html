@@ -1,0 +1,56 @@
+<app-toolbar nombre="Código" color="lovequest"></app-toolbar>
+
+<ion-content class="ion-padding">
+  <h2 class="ion-text-center ion-margin-bottom">¿Listos para iniciar su aventura juntos?</h2>
+
+  <p *ngIf="mensaje" role="status" class="ion-text-center">{{ mensaje }}</p>
+
+  <ion-card>
+    <ion-card-content>
+      <form [formGroup]="form" (ngSubmit)="iniciarAventura()">
+        <ion-input
+          label="Insertar código"
+          labelPlacement="stacked"
+          formControlName="codigo"
+          maxlength="8"
+          placeholder="Ej. A1B2C3D4"
+        ></ion-input>
+        <ion-button
+          fill="solid"
+          color="danger"
+          expand="block"
+          type="submit"
+          [disabled]="procesando"
+          class="ion-margin-top"
+        >
+          {{ procesando ? 'Vinculando...' : 'Iniciar' }}
+        </ion-button>
+      </form>
+    </ion-card-content>
+  </ion-card>
+
+  <ion-card class="ion-margin-top">
+    <ion-card-content class="ion-text-center">
+      <p>Genera un código para tu pareja</p>
+      <ion-button
+        fill="solid"
+        color="lovequest"
+        expand="block"
+        type="button"
+        (click)="generarCodigo()"
+        [disabled]="procesando"
+      >
+        Generar código
+      </ion-button>
+
+      <div *ngIf="codigoGenerado" class="ion-margin-top">
+        <ion-text color="warning">
+          <h1>{{ codigoGenerado }}</h1>
+        </ion-text>
+        <ion-button fill="outline" color="primary" size="small" type="button" (click)="copiarCodigo()">
+          Copiar código
+        </ion-button>
+      </div>
+    </ion-card-content>
+  </ion-card>
+</ion-content>

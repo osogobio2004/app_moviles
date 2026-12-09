@@ -1,8 +1,10 @@
-import { Component, OnInit } from '@angular/core';
-import { AlertController, ModalController } from '@ionic/angular';
+import { Component, OnDestroy } from '@angular/core';
+import { Router } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
-import { Mission, MissionService } from '../services/mission';
-import { MissionFormPage } from '../mission-form/mission-form.page';
+import { Category, CategoryService } from '../services/category';
+import { ContextoService, EstadoContexto } from '../services/contexto';
+import { ImagenesService } from '../services/imagenes';
+import { MissionService } from '../services/mission';
 
 @Component({
   selector: 'app-mission-list',
@@ -10,34 +12,58 @@ import { MissionFormPage } from '../mission-form/mission-form.page';
   styleUrls: ['./mission-list.page.scss'],
   standalone: false,
 })
-export class MissionListPage implements OnInit {
-  missions: Mission[] = [];
+export class MissionListPage implements OnDestroy {
+  missions: any[] = [];
+  categorias: Category[] = [];
+  categoriaActiva: number | null = null;
+  estado: EstadoContexto = this.contexto.valor;
+  avatarUrl = '';
+  private avatarIdCargado = '';
 
   busqueda: string = '';
   total: number = 0;
   paginaActual: number = 1;
-  porPagina: number = 10;
-
-  getCategoryName(cat: any): string {
-    if (!cat) return '';
-    return typeof cat === 'object' && cat.name ? cat.name : String(cat);
-  }
-
-  getStatusDescription(sta: any): string {
-    if (!sta) return '';
-    return typeof sta === 'object' && sta.description ? sta.description : String(sta);
-  }
+  porPagina: number = 4;
 
   constructor(
-    private modalController: ModalController,
-    private alertController: AlertController,
-    private missionService: MissionService
+    private missionService: MissionService,
+    private categoryService: CategoryService,
+    private contexto: ContextoService,
+    private imagenesService: ImagenesService,
+    private router: Router
   ) {}
 
-  ngOnInit(): void {}
+  async ionViewWillEnter(): Promise<void> {
+    this.estado = await this.contexto.recargar();
+    await Promise.all([this.cargarAvatar(), this.cargarCategorias(), this.cargarDatos()]);
+  }
 
-  ionViewWillEnter(): void {
-    this.cargarDatos();
+  private async cargarAvatar(): Promise<void> {
+    const avatarId = this.estado.perfil?.avatar ?? '';
+    if (!avatarId || avatarId === this.avatarIdCargado) return;
+    try {
+      const blob = await this.imagenesService.obtener(avatarId);
+      if (this.avatarUrl) URL.revokeObjectURL(this.avatarUrl);
+      this.avatarUrl = URL.createObjectURL(blob);
+      this.avatarIdCargado = avatarId;
+    } catch {
+      this.avatarUrl = '';
+    }
+  }
+
+  private async cargarCategorias(): Promise<void> {
+    try {
+      const lista: Category[] = await firstValueFrom(this.categoryService.listado(1, 20, ''));
+      this.categorias = lista.filter(c => Boolean(c.is_active));
+    } catch {
+      this.categorias = [];
+    }
+  }
+
+  seleccionarCategoria(catid: number | null): void {
+    this.categoriaActiva = catid;
+    this.paginaActual = 1;
+    void this.cargarDatos();
   }
 
   async handleInput(event: CustomEvent<{ value?: string | null }>): Promise<void> {
@@ -47,16 +73,18 @@ export class MissionListPage implements OnInit {
   }
 
   async cargarDatos(): Promise<void> {
-    await Promise.all([this.cargarTotal(), this.loadMissions()]);
-    this.ajustarPaginaActual();
-  }
-
-  async cargarTotal(): Promise<void> {
+    const couidfk = this.estado.perfil?.couidfk ?? null;
     try {
-      this.total = await firstValueFrom(this.missionService.total(this.busqueda));
-    } catch (error) {
-      console.error('Error al obtener el total de misiones:', error);
+      const [total, lista] = await Promise.all([
+        firstValueFrom(this.missionService.total(this.busqueda, couidfk, this.categoriaActiva)),
+        firstValueFrom(this.missionService.listado(this.paginaActual, this.porPagina, this.busqueda, couidfk, this.categoriaActiva)),
+      ]);
+      this.total = total;
+      this.missions = lista;
+      this.ajustarPaginaActual();
+    } catch {
       this.total = 0;
+      this.missions = [];
     }
   }
 
@@ -73,98 +101,33 @@ export class MissionListPage implements OnInit {
 
   async cambiarPagina(pagina: number): Promise<void> {
     this.paginaActual = pagina;
-    await this.loadMissions();
+    await this.cargarDatos();
   }
 
-  async loadMissions(): Promise<void> {
-    try {
-      this.missions = await firstValueFrom(
-        this.missionService.listado(this.paginaActual, this.porPagina, this.busqueda)
-      );
-    } catch (error) {
-      console.error('Error al cargar datos:', error);
-      this.missions = [];
+  progresoPasos(mission: any): string {
+    const pasos: any[] = Array.isArray(mission.steps) ? mission.steps : [];
+    if (!pasos.length) return '';
+    const hechos = pasos.filter(p => Boolean(p.is_done)).length;
+    return `${hechos}/${pasos.length}`;
+  }
+
+  colorCategoria(mission: any): string {
+    if (mission.catidfk && typeof mission.catidfk === 'object' && mission.catidfk.color_hex) {
+      return mission.catidfk.color_hex;
     }
+    return '#2dd36f';
   }
 
-
-  async newMission(): Promise<void> {
-    const modal = await this.modalController.create({
-      component: MissionFormPage,
-      breakpoints: [0, 0.5, 0.95],
-      initialBreakpoint: 0.95
-    });
-
-    await modal.present();
-
-    const { data } = await modal.onDidDismiss();
-    if (data?.saved) {
-      await this.cargarDatos();
-    }
+  estaCompletada(mission: any): boolean {
+    const desc = typeof mission.staidfk === 'object' ? mission.staidfk?.description : '';
+    return String(desc).toUpperCase() === 'COMPLETADO';
   }
 
-  async editMission(id: number): Promise<void> {
-    const modal = await this.modalController.create({
-      component: MissionFormPage,
-      componentProps: { misid: id },
-      breakpoints: [0, 0.5, 0.95],
-      initialBreakpoint: 0.95
-    });
-
-    await modal.present();
-
-    const { data } = await modal.onDidDismiss();
-    if (data?.saved) {
-      await this.cargarDatos();
-    }
+  verDetalle(misid: number): void {
+    void this.router.navigate(['/tabs/misiones/detalle', misid]);
   }
 
-  async confirmarEliminar(id: number, title: string): Promise<void> {
-    const alerta = await this.alertController.create({
-      header: 'Eliminar misión',
-      message: `¿Estás seguro de eliminar la misión "${title}"?`,
-      buttons: [
-        {
-          text: 'Cancelar',
-          role: 'cancel'
-        },
-        {
-          text: 'Eliminar',
-          role: 'destructive',
-          handler: () => {
-            void this.eliminarMission(id);
-          }
-        }
-      ]
-    });
-
-    await alerta.present();
-  }
-
-  async eliminarMission(id: number): Promise<void> {
-    try {
-      await firstValueFrom(this.missionService.eliminar(id));
-
-      const alerta = await this.alertController.create({
-        header: 'Misión eliminada',
-        message: 'La misión fue eliminada correctamente.',
-        buttons: ['Aceptar']
-      });
-
-      await alerta.present();
-      await alerta.onDidDismiss();
-
-      await this.cargarDatos();
-    } catch (error) {
-      console.error('Error al eliminar la misión:', error);
-
-      const alerta = await this.alertController.create({
-        header: 'Error',
-        message: 'No fue posible eliminar la misión. Revisa la conexión y las relaciones del registro.',
-        buttons: ['Aceptar']
-      });
-
-      await alerta.present();
-    }
+  ngOnDestroy(): void {
+    if (this.avatarUrl) URL.revokeObjectURL(this.avatarUrl);
   }
 }

@@ -1,66 +1,76 @@
 <ion-header>
-  <ion-toolbar>
+  <ion-toolbar color="lovequest">
     <ion-buttons slot="start">
-      <ion-button (click)="closeModal()">
-        Cancel
+      <ion-back-button defaultHref="/tabs/misiones"></ion-back-button>
+    </ion-buttons>
+    <ion-title>{{ isEdit ? 'Editar misión' : 'Crear misión' }}</ion-title>
+    <ion-buttons slot="end">
+      <ion-button fill="solid" color="danger" (click)="saveMission()" [disabled]="saving || loading">
+        {{ isEdit ? 'Guardar' : 'Crear' }}
       </ion-button>
     </ion-buttons>
-    <ion-title>
-      {{ isEdit ? 'Edit Mission' : 'New Mission' }}
-    </ion-title>
   </ion-toolbar>
 </ion-header>
 
 <ion-content class="ion-padding">
   <div *ngIf="loading" class="ion-text-center ion-padding">
-    <ion-spinner></ion-spinner>
-    <p>Loading mission...</p>
+    <ion-spinner name="crescent"></ion-spinner>
+    <p>Cargando misión...</p>
   </div>
 
-  <form *ngIf="missionForm && !loading" [formGroup]="missionForm" (ngSubmit)="saveMission()">
-    <ion-list>
-      <ion-item>
-        <ion-input label="Title" labelPlacement="stacked" type="text" formControlName="title" maxlength="45"></ion-input>
-      </ion-item>
-      <ion-note color="danger" *ngIf="getError('title') as error">
-        {{ error }}
-      </ion-note>
+  <form *ngIf="!loading" [formGroup]="missionForm" (ngSubmit)="saveMission()">
+    <ion-card>
+      <ion-card-content>
+        <ion-item>
+          <ion-input label="Título de la misión *" labelPlacement="stacked" type="text" formControlName="title" maxlength="45"></ion-input>
+        </ion-item>
+        <ion-note color="danger" *ngIf="getError('title') as error">{{ error }}</ion-note>
 
-      <ion-item>
-        <ion-textarea label="Details" labelPlacement="stacked" formControlName="details" autoGrow="true"></ion-textarea>
-      </ion-item>
+        <ion-item>
+          <ion-textarea label="Detalles" labelPlacement="stacked" formControlName="details" [autoGrow]="true"></ion-textarea>
+        </ion-item>
 
-      <ion-item>
-        <ion-input label="Deadline" labelPlacement="stacked" type="datetime-local" formControlName="deadline"></ion-input>
-      </ion-item>
-      <ion-note color="danger" *ngIf="getError('deadline') as error">
-        {{ error }}
-      </ion-note>
+        <!-- Pasos (Maestro-Detalle) -->
+        <div class="ion-margin-top">
+          <div class="form-section-header">
+            <ion-label><strong>Pasos</strong></ion-label>
+            <ion-button fill="outline" size="small" type="button" (click)="agregarPaso()">
+              <ion-icon slot="start" name="add"></ion-icon>
+              Instrucción
+            </ion-button>
+          </div>
 
-      <ion-item>
-        <ion-input label="Category ID" labelPlacement="stacked" type="number" formControlName="catidfk" min="1"></ion-input>
-      </ion-item>
-      <ion-note color="danger" *ngIf="getError('catidfk') as error">
-        {{ error }}
-      </ion-note>
+          <div formArrayName="steps" class="ion-margin-top">
+            <ion-item *ngFor="let paso of pasosFA.controls; let i = index" [formGroupName]="i">
+              <ion-button fill="clear" color="danger" slot="start" type="button" (click)="quitarPaso(i)" aria-label="Quitar paso">
+                <ion-icon slot="icon-only" name="close"></ion-icon>
+              </ion-button>
+              <ion-input
+                [label]="(i + 1) + '.- Paso'"
+                labelPlacement="stacked"
+                type="text"
+                formControlName="instruction"
+                placeholder="Describe el paso"
+              ></ion-input>
+              <ion-checkbox slot="end" formControlName="is_done" aria-label="Paso completado"></ion-checkbox>
+            </ion-item>
+          </div>
+        </div>
 
-      <ion-item>
-        <ion-input label="Status ID" labelPlacement="stacked" type="number" formControlName="staidfk" min="1"></ion-input>
-      </ion-item>
-      <ion-note color="danger" *ngIf="getError('staidfk') as error">
-        {{ error }}
-      </ion-note>
+        <ion-item class="ion-margin-top">
+          <ion-select label="Categoría *" labelPlacement="stacked" formControlName="catidfk" interface="popover" placeholder="Seleccione una">
+            <ion-select-option *ngFor="let cat of categorias" [value]="cat.catid">
+              {{ cat.name }} (+{{ cat.xp_value }} XP)
+            </ion-select-option>
+          </ion-select>
+        </ion-item>
+        <ion-note color="danger" *ngIf="getError('catidfk') as error">{{ error }}</ion-note>
 
-      <ion-item>
-        <ion-input label="Couple ID" labelPlacement="stacked" type="number" formControlName="couidfk" min="1"></ion-input>
-      </ion-item>
-      <ion-note color="danger" *ngIf="getError('couidfk') as error">
-        {{ error }}
-      </ion-note>
-    </ion-list>
-
-    <ion-button expand="block" type="submit" class="ion-margin-top" [disabled]="saving || loading">
-      {{ saving ? 'Saving...' : (isEdit ? 'Update' : 'Save') }}
-    </ion-button>
+        <ion-item class="ion-margin-top">
+          <ion-input label="Fecha límite *" labelPlacement="stacked" type="date" formControlName="deadline"></ion-input>
+        </ion-item>
+        <ion-note color="danger" *ngIf="getError('deadline') as error">{{ error }}</ion-note>
+      </ion-card-content>
+    </ion-card>
   </form>
 </ion-content>

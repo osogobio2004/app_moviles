@@ -1,4 +1,22 @@
-.boton-producto {
-  --border-radius: 12px;
-  font-weight: bold;
+.pestanas-categorias {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 8px;
+}
+
+.grimorio-misiones {
+  /* Retícula editorial en Oro (#F59E0B al 5%) sobre Pizarra Nocturna (#1B1F2B) */
+  --background: var(--ion-card-background);
+  background-image:
+    linear-gradient(rgba(245, 158, 11, 0.05) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(245, 158, 11, 0.05) 1px, transparent 1px);
+  background-size: 22px 22px;
+  border-top: 3px solid var(--ion-color-warning);
+}
+
+.tarjeta-mision {
+  border-radius: 12px;
+  margin-bottom: 8px;
+  --color: var(--ion-text-color);
 }

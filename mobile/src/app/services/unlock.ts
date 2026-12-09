@@ -58,4 +58,16 @@ export class UnlockService {
       params: { 'aggregate[count]': '*', ...this.filtro(busqueda) }
     })).pipe(map(response => Number(response.data.data[0]?.count ?? 0)));
   }
+
+  async porPareja(couid: number): Promise<any[]> {
+    const response = await this.auth.cliente.get<{ data: any[] }>(this.url, {
+      params: {
+        fields: '*,achidfk.*',
+        'filter[couidfk][_eq]': couid,
+        sort: '-unlocked_at',
+        limit: -1
+      }
+    });
+    return response.data.data;
+  }
 }

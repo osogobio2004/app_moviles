@@ -13,7 +13,7 @@
   <ion-list>
     <ion-item-sliding *ngFor="let rank of ranks">
       <ion-item>
-        <div slot="start" *ngIf="rank.badge_icon" style="font-size: 1.5rem;">
+        <div slot="start" *ngIf="rank.badge_icon" class="rank-badge-icon">
           {{ rank.badge_icon }}
         </div>
         <ion-label>

@@ -1,7 +1,7 @@
 import { Component } from '@angular/core';
 import { Router } from '@angular/router';
 import { AuthService } from './services/auth';
-import { COLECCIONES } from './catalogos/colecciones.config';
+import { ContextoService } from './services/contexto';
 
 @Component({
   selector: 'app-root',
@@ -11,11 +11,11 @@ import { COLECCIONES } from './catalogos/colecciones.config';
 })
 export class AppComponent {
   enlaces = [
-    { ruta: '/tabs/productos', texto: 'Productos' },
-    { ruta: '/tabs/pedidos', texto: 'Pedidos' },
-    { ruta: '/tabs/resumen', texto: 'Resumen' }
+    { ruta: '/tabs/inicio', texto: 'Inicio' },
+    { ruta: '/tabs/misiones', texto: 'Misiones' },
+    { ruta: '/tabs/recuerdos', texto: 'Álbum' },
+    { ruta: '/tabs/viajes', texto: 'Lugares' }
   ];
-  catalogos = COLECCIONES.filter(c => c.tabla !== 'pedidos');
 
   tablasOriginales = [
     { ruta: '/mission-list', texto: 'Misiones' },
@@ -38,12 +38,17 @@ export class AppComponent {
     { ruta: '/images-list', texto: 'Imágenes' }
   ];
 
-  constructor(public auth: AuthService, private router: Router) {}
+  constructor(
+    public auth: AuthService,
+    private contexto: ContextoService,
+    private router: Router
+  ) {}
 
   async salir(): Promise<void> {
     try {
       await this.auth.cerrarSesion();
     } finally {
+      this.contexto.limpiar();
       await this.router.navigateByUrl('/login', { replaceUrl: true });
     }
   }

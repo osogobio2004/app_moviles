@@ -1,35 +1,91 @@
-<app-toolbar nombre="Misiones"></app-toolbar>
+<app-toolbar nombre="Misiones" color="lovequest">
+  <ion-buttons slot="end">
+    <ion-button fill="solid" color="danger" routerLink="/tabs/misiones/formulario" aria-label="Crear misión">
+      <ion-icon slot="icon-only" name="add"></ion-icon>
+    </ion-button>
+  </ion-buttons>
+</app-toolbar>
 
-<ion-content>
-  <ion-searchbar [value]="busqueda" [debounce]="300" (ionInput)="handleInput($event)" placeholder="Buscar misiones" aria-label="Buscar misiones"></ion-searchbar>
-    <p class="ion-padding" *ngIf="total === 0">No se encontraron misiones.</p>
-  <ion-list>
-    <ion-item *ngFor="let mission of missions">
-      <ion-label class="ion-text-wrap">
-        <h2>{{ mission.title }}</h2>
-        <p *ngIf="mission.details">{{ mission.details }}</p>
-        <p><strong>Fecha límite:</strong> {{ mission.deadline | date:'yyyy-MM-dd HH:mm' }}</p>
-        <p *ngIf="mission.catidfk">
-          <strong>Categoría:</strong> {{ getCategoryName(mission.catidfk) }}
+<ion-content class="ion-padding">
+  <!-- Cabecera de usuario y XP (Wireframes Pág. 9, 11, 12) -->
+  <ion-card *ngIf="estado.perfil as perfil">
+    <ion-card-content class="cabecera-usuario">
+      <ion-avatar class="avatar-usuario">
+        <img *ngIf="avatarUrl" [src]="avatarUrl" alt="Avatar" />
+        <ion-icon *ngIf="!avatarUrl" name="person-circle" size="large"></ion-icon>
+      </ion-avatar>
+      <div class="info-usuario">
+        <h2>{{ perfil.nickname }}</h2>
+        <ion-progress-bar [value]="estado.progresoXp" color="danger"></ion-progress-bar>
+        <p class="texto-nivel">
+          {{ estado.pareja?.total_xp ?? 0 }} xp
+          <span *ngIf="estado.nivelActual as nivel">· nv. {{ nivel.ranid }} {{ nivel.title }}</span>
         </p>
-        <p *ngIf="mission.staidfk">
-          <strong>Estado:</strong> {{ getStatusDescription(mission.staidfk) }}
-        </p>
-      </ion-label>
+      </div>
+    </ion-card-content>
+  </ion-card>
 
-      <ion-button fill="clear" color="warning" (click)="editMission(mission.misid)" title="Editar">
-        <ion-icon slot="icon-only" name="pencil"></ion-icon>
-      </ion-button>
+  <!-- Pestañas de colores por categoría -->
+  <div class="pestanas-categorias">
+    <ion-chip
+      [outline]="categoriaActiva !== null"
+      color="primary"
+      (click)="seleccionarCategoria(null)"
+    >
+      Todas
+    </ion-chip>
+    <ion-chip
+      *ngFor="let cat of categorias"
+      [style.--background]="categoriaActiva === cat.catid ? cat.color_hex : 'transparent'"
+      [style.--color]="categoriaActiva === cat.catid ? '#ffffff' : cat.color_hex"
+      [style.border]="'2px solid ' + cat.color_hex"
+      (click)="seleccionarCategoria(cat.catid)"
+    >
+      {{ cat.name }}
+    </ion-chip>
+  </div>
 
-      <ion-button fill="clear" color="primary" [routerLink]="['/mission-view', mission.misid]" title="Ver detalle">
-        <ion-icon slot="icon-only" name="eye"></ion-icon>
-      </ion-button>
+  <ion-searchbar
+    [value]="busqueda"
+    [debounce]="300"
+    (ionInput)="handleInput($event)"
+    placeholder="Buscar misiones"
+    aria-label="Buscar misiones"
+  ></ion-searchbar>
 
-      <ion-button fill="clear" color="danger" (click)="confirmarEliminar(mission.misid, mission.title)" title="Eliminar">
-        <ion-icon slot="icon-only" name="trash"></ion-icon>
-      </ion-button>
-    </ion-item>
-  </ion-list>
+  <ion-card class="grimorio-misiones">
+    <ion-card-header>
+      <ion-card-subtitle>Página {{ paginaActual }}</ion-card-subtitle>
+    </ion-card-header>
+    <ion-card-content>
+      <p *ngIf="total === 0" class="ion-text-center ion-padding">
+        Aún no hay misiones creadas
+      </p>
+
+      <ion-list *ngIf="missions.length" lines="none">
+        <ion-item
+          *ngFor="let mission of missions"
+          button
+          (click)="verDetalle(mission.misid)"
+          class="tarjeta-mision"
+          [style.--background]="colorCategoria(mission)"
+        >
+          <ion-icon
+            slot="start"
+            [name]="estaCompletada(mission) ? 'checkmark-circle' : 'ellipse-outline'"
+            color="light"
+          ></ion-icon>
+          <ion-label class="ion-text-wrap" color="light">
+            <h2>{{ mission.title }}</h2>
+            <p>{{ mission.deadline | date:'dd MMM yyyy' }}</p>
+          </ion-label>
+          <ion-badge slot="end" color="light" *ngIf="progresoPasos(mission) as prog">
+            {{ prog }}
+          </ion-badge>
+        </ion-item>
+      </ion-list>
+    </ion-card-content>
+  </ion-card>
 
   <app-paginacion
     [total]="total"
@@ -38,10 +94,4 @@
     [maxPaginasVisibles]="5"
     (paginaCambio)="cambiarPagina($event)"
   ></app-paginacion>
-
-  <ion-fab slot="fixed" vertical="bottom" horizontal="center">
-    <ion-fab-button (click)="newMission()">
-      <ion-icon name="add"></ion-icon>
-    </ion-fab-button>
-  </ion-fab>
 </ion-content>

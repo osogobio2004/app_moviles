@@ -1,4 +1,5 @@
-import { Component } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
+import { ContextoService } from '../services/contexto';
 
 @Component({
   selector: 'app-tabs',
@@ -6,8 +7,16 @@ import { Component } from '@angular/core';
   styleUrls: ['tabs.page.scss'],
   standalone: false,
 })
-export class TabsPage {
+export class TabsPage implements OnInit {
+  tienePareja = false;
 
-  constructor() {}
+  constructor(private contexto: ContextoService) {
+    this.contexto.estado$.subscribe(estado => {
+      this.tienePareja = estado.tienePareja;
+    });
+  }
 
+  ngOnInit(): void {
+    void this.contexto.recargar();
+  }
 }

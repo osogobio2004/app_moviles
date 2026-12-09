@@ -16,15 +16,15 @@
   <form *ngIf="!loading" [formGroup]="imagesForm" (ngSubmit)="saveImage()">
     <ion-list>
       <section class="file-picker-section ion-margin-bottom">
-        <h2 style="font-size: 1rem; font-weight: 600; margin-bottom: 4px;">Archivo de Imagen</h2>
-        <label for="imagen-archivo" style="font-size: 0.85rem; color: var(--ion-color-step-600, #666); display: block; margin-bottom: 6px;">
+        <h2 class="form-section-title">Archivo de Imagen</h2>
+        <label for="imagen-archivo" class="form-file-label">
           Selecciona una imagen desde tu dispositivo:
         </label>
         <input id="imagen-archivo" type="file" accept="image/*" (change)="onImagenSeleccionada($event)" [disabled]="saving">
-        <p *ngIf="isEdit" style="font-size: 0.8rem; color: var(--ion-color-step-500, #777); margin-top: 4px;">
+        <p *ngIf="isEdit" class="form-helper-text">
           Si no seleccionas otra imagen, se conservará la actual.
         </p>
-        <p *ngIf="mensajeImagen" role="status" style="color: var(--ion-color-danger, #eb445a); font-size: 0.85rem;">
+        <p *ngIf="mensajeImagen" role="status" class="form-error-text">
           {{ mensajeImagen }}
         </p>
         <img *ngIf="imagenUrl" [src]="imagenUrl" alt="Vista previa de la imagen" class="imagen-preview">
@@ -55,7 +55,7 @@
           placeholder="1"
         ></ion-input>
       </ion-item>
-      <div *ngIf="getError('memidfk')" class="validation-error" style="color: var(--ion-color-danger, #eb445a); padding: 4px 16px; font-size: 0.85rem;">
+      <div *ngIf="getError('memidfk')" class="validation-error form-error-text">
         {{ getError('memidfk') }}
       </div>
     </ion-list>

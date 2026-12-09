@@ -1,0 +1,90 @@
+<app-toolbar nombre="Inicio" color="lovequest"></app-toolbar>
+
+<ion-content class="ion-padding">
+  <!-- Header de usuario y experiencia (Wireframes Pág. 3 y Pág. 5) -->
+  <ion-card button (click)="abrirMenuPerfil()" *ngIf="estado.perfil as perfil">
+    <ion-card-content class="cabecera-usuario">
+      <ion-avatar class="avatar-usuario">
+        <img *ngIf="avatarUrl" [src]="avatarUrl" alt="Avatar del usuario" />
+        <ion-icon *ngIf="!avatarUrl" name="person-circle" size="large"></ion-icon>
+      </ion-avatar>
+      <div class="info-usuario">
+        <h2>{{ perfil.nickname }}</h2>
+        <ion-progress-bar [value]="estado.progresoXp" color="danger"></ion-progress-bar>
+        <p class="texto-nivel">
+          {{ estado.pareja?.total_xp ?? 0 }} xp
+          <span *ngIf="estado.tienePareja && estado.nivelActual as nivel">
+            · nv. {{ nivel.ranid }} {{ nivel.title }}
+          </span>
+        </p>
+      </div>
+    </ion-card-content>
+  </ion-card>
+
+  <!-- Tarjeta de Hora y Fecha -->
+  <ion-card class="tarjeta-reloj">
+    <ion-card-content class="tarjeta-hora">
+      <div>
+        <h2>{{ horaTexto }}</h2>
+        <p>{{ fechaTexto }}</p>
+      </div>
+      <ion-icon name="sunny" size="large" color="warning"></ion-icon>
+    </ion-card-content>
+  </ion-card>
+
+  <!-- Estado SIN PAREJA (Wireframe Pág. 3) -->
+  <ion-grid *ngIf="!estado.tienePareja">
+    <ion-row>
+      <ion-col size="6">
+        <ion-card class="tarjeta-alta tarjeta-acceso">
+          <ion-card-content class="ion-text-center">
+            <ion-icon name="heart-outline" size="large" color="danger"></ion-icon>
+            <p>Aún no tienes una pareja de aventura</p>
+          </ion-card-content>
+        </ion-card>
+      </ion-col>
+      <ion-col size="6">
+        <ion-card class="tarjeta-acceso" button (click)="irA('/tabs/codigo')">
+          <ion-card-content class="ion-text-center">
+            <ion-icon name="key-outline" size="large" color="primary"></ion-icon>
+            <p>Comparte el código con tu pareja</p>
+          </ion-card-content>
+        </ion-card>
+        <ion-card class="tarjeta-acceso" button (click)="irA('/tabs/codigo')">
+          <ion-card-content class="ion-text-center">
+            <ion-icon name="key" size="large" color="warning"></ion-icon>
+            <p>Inserta el código de tu pareja</p>
+          </ion-card-content>
+        </ion-card>
+      </ion-col>
+    </ion-row>
+  </ion-grid>
+
+  <!-- Estado CON PAREJA (Wireframe Pág. 5) -->
+  <ion-grid *ngIf="estado.tienePareja">
+    <ion-row>
+      <ion-col size="6">
+        <ion-card button class="tarjeta-alta tarjeta-acceso" (click)="irA('/tabs/misiones')">
+          <ion-card-content class="ion-text-center">
+            <ion-icon name="flag" size="large" color="warning"></ion-icon>
+            <h3>Misiones</h3>
+          </ion-card-content>
+        </ion-card>
+      </ion-col>
+      <ion-col size="6">
+        <ion-card class="tarjeta-acceso" button (click)="irA('/tabs/recuerdos')">
+          <ion-card-content class="ion-text-center">
+            <ion-icon name="images" size="large" color="danger"></ion-icon>
+            <h3>Foto álbum</h3>
+          </ion-card-content>
+        </ion-card>
+        <ion-card class="tarjeta-acceso" button (click)="irA('/tabs/viajes')">
+          <ion-card-content class="ion-text-center">
+            <ion-icon name="map" size="large" color="primary"></ion-icon>
+            <h3>Viaje</h3>
+          </ion-card-content>
+        </ion-card>
+      </ion-col>
+    </ion-row>
+  </ion-grid>
+</ion-content>

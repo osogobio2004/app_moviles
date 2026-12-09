@@ -1,1 +1,15 @@
-/* Styles for memory-view */
+.tarjeta-polaroid {
+  max-width: 340px;
+  margin: 16px auto;
+  padding: 14px 14px 6px;
+  border: 1px solid rgba(244, 63, 94, 0.3);
+}
+
+.memoria-polaroid-img {
+  width: 100%;
+  aspect-ratio: 5 / 4;
+  max-height: 260px;
+  object-fit: cover;
+  border-radius: 8px;
+  display: block;
+}

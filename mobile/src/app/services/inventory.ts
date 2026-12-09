@@ -59,4 +59,20 @@ export class InventoryService {
       params: { 'aggregate[count]': '*', ...this.filtro(busqueda) }
     })).pipe(map(response => Number(response.data.data[0]?.count ?? 0)));
   }
+
+  async porPareja(couid: number): Promise<any[]> {
+    const response = await this.auth.cliente.get<{ data: any[] }>(this.url, {
+      params: {
+        fields: '*,rewidfk.*',
+        'filter[couidfk][_eq]': couid,
+        sort: '-acquired_at',
+        limit: -1
+      }
+    });
+    return response.data.data;
+  }
+
+  async equipar(invid: number, equipado: boolean): Promise<void> {
+    await this.auth.cliente.patch(this.url + '/' + invid, { is_equipped: equipado ? 1 : 0 });
+  }
 }

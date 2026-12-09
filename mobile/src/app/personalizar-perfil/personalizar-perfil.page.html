@@ -1,0 +1,63 @@
+<ion-header>
+  <ion-toolbar color="lovequest">
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/tabs/inicio"></ion-back-button>
+    </ion-buttons>
+    <ion-title>Personalizar Perfil</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding">
+  <!-- Vista previa de foto (Wireframe Pág. 8) -->
+  <div class="preview-container ion-text-center ion-margin-bottom">
+    <ion-avatar class="preview-avatar">
+      <img *ngIf="avatarUrl" [src]="avatarUrl" alt="Vista previa del perfil" />
+      <ion-icon *ngIf="!avatarUrl" name="person-circle" size="large"></ion-icon>
+    </ion-avatar>
+  </div>
+
+  <!-- Pestañas adaptadas a la BD: Marco (frame), Tema (theme), Insignia (badge) -->
+  <ion-segment [(ngModel)]="pestana" class="ion-margin-bottom">
+    <ion-segment-button value="frame">
+      <ion-label>Marco</ion-label>
+    </ion-segment-button>
+    <ion-segment-button value="theme">
+      <ion-label>Tema</ion-label>
+    </ion-segment-button>
+    <ion-segment-button value="badge">
+      <ion-label>Insignia</ion-label>
+    </ion-segment-button>
+  </ion-segment>
+
+  <p *ngIf="cargando" class="ion-text-center">Cargando inventario...</p>
+  <p *ngIf="mensaje" role="status" class="ion-text-center">{{ mensaje }}</p>
+
+  <ion-card>
+    <ion-card-content>
+      <p *ngIf="!cargando && !filtrados.length" class="ion-text-center">
+        No tienes elementos desbloqueados en esta categoría.
+      </p>
+      <ion-list *ngIf="filtrados.length">
+        <ion-item *ngFor="let item of filtrados">
+          <ion-icon
+            slot="start"
+            [name]="item.is_equipped ? 'shield-checkmark' : 'briefcase-outline'"
+            [color]="item.is_equipped ? 'warning' : 'medium'"
+          ></ion-icon>
+          <ion-label>
+            <h3>{{ item.rewidfk?.item_name || 'Recompensa #' + item.rewidfk }}</h3>
+            <p>Costo XP: {{ item.rewidfk?.cost_xp ?? 0 }}</p>
+          </ion-label>
+          <ion-button
+            slot="end"
+            [fill]="item.is_equipped ? 'solid' : 'outline'"
+            [color]="item.is_equipped ? 'primary' : 'medium'"
+            (click)="alternarEquipado(item)"
+          >
+            {{ item.is_equipped ? 'Equipado' : 'Equipar' }}
+          </ion-button>
+        </ion-item>
+      </ion-list>
+    </ion-card-content>
+  </ion-card>
+</ion-content>

@@ -25,12 +25,15 @@ const routes: Routes = [
 
   // Rutas de las entidades originales del proyecto
   { path: 'mission-list', canActivate: [authGuard], loadChildren: () => import('./mission-list/mission-list.module').then(m => m.MissionListPageModule) },
+  { path: 'mission-form/:id', canActivate: [authGuard], loadChildren: () => import('./mission-form/mission-form.module').then(m => m.MissionFormPageModule) },
   { path: 'mission-form', canActivate: [authGuard], loadChildren: () => import('./mission-form/mission-form.module').then(m => m.MissionFormPageModule) },
   { path: 'mission-view/:id', canActivate: [authGuard], loadChildren: () => import('./mission-view/mission-view.module').then(m => m.MissionViewPageModule) },
   { path: 'journey-list', canActivate: [authGuard], loadChildren: () => import('./journey-list/journey-list.module').then(m => m.JourneyListPageModule) },
+  { path: 'journey-form/:id', canActivate: [authGuard], loadChildren: () => import('./journey-form/journey-form.module').then(m => m.JourneyFormPageModule) },
   { path: 'journey-form', canActivate: [authGuard], loadChildren: () => import('./journey-form/journey-form.module').then(m => m.JourneyFormPageModule) },
   { path: 'journey-view/:id', canActivate: [authGuard], loadChildren: () => import('./journey-view/journey-view.module').then(m => m.JourneyViewPageModule) },
   { path: 'memory-list', canActivate: [authGuard], loadChildren: () => import('./memory-list/memory-list.module').then(m => m.MemoryListPageModule) },
+  { path: 'memory-form/:id', canActivate: [authGuard], loadChildren: () => import('./memory-form/memory-form.module').then(m => m.MemoryFormPageModule) },
   { path: 'memory-form', canActivate: [authGuard], loadChildren: () => import('./memory-form/memory-form.module').then(m => m.MemoryFormPageModule) },
   { path: 'memory-view/:id', canActivate: [authGuard], loadChildren: () => import('./memory-view/memory-view.module').then(m => m.MemoryViewPageModule) },
   { path: 'reward-list', canActivate: [authGuard], loadChildren: () => import('./reward-list/reward-list.module').then(m => m.RewardListPageModule) },
@@ -40,6 +43,7 @@ const routes: Routes = [
   { path: 'achievement-form', canActivate: [authGuard], loadChildren: () => import('./achievement-form/achievement-form.module').then(m => m.AchievementFormPageModule) },
   { path: 'achievement-view/:id', canActivate: [authGuard], loadChildren: () => import('./achievement-view/achievement-view.module').then(m => m.AchievementViewPageModule) },
   { path: 'profile-list', canActivate: [authGuard], loadChildren: () => import('./profile-list/profile-list.module').then(m => m.ProfileListPageModule) },
+  { path: 'profile-form/:id', canActivate: [authGuard], loadChildren: () => import('./profile-form/profile-form.module').then(m => m.ProfileFormPageModule) },
   { path: 'profile-form', canActivate: [authGuard], loadChildren: () => import('./profile-form/profile-form.module').then(m => m.ProfileFormPageModule) },
   { path: 'profile-view/:id', canActivate: [authGuard], loadChildren: () => import('./profile-view/profile-view.module').then(m => m.ProfileViewPageModule) },
   { path: 'profile-imagen/:id', canActivate: [authGuard], loadChildren: () => import('./profile-imagen/profile-imagen.module').then(m => m.ProfileImagenPageModule) },
@@ -81,8 +85,8 @@ const routes: Routes = [
   { path: 'images-view/:id', canActivate: [authGuard], loadChildren: () => import('./images-view/images-view.module').then(m => m.ImagesViewPageModule) },
   { path: 'images-imagen/:id', canActivate: [authGuard], loadChildren: () => import('./images-imagen/images-imagen.module').then(m => m.ImagesImagenPageModule) },
 
-  { path: '', redirectTo: 'tabs/productos', pathMatch: 'full' },
-  { path: '**', redirectTo: 'tabs/productos' }
+  { path: '', redirectTo: 'tabs/inicio', pathMatch: 'full' },
+  { path: '**', redirectTo: 'tabs/inicio' }
 ];
 
 @NgModule({

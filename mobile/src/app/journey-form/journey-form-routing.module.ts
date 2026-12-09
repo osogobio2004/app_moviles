@@ -1,13 +1,10 @@
 import { NgModule } from '@angular/core';
 import { Routes, RouterModule } from '@angular/router';
-
 import { JourneyFormPage } from './journey-form.page';
 
 const routes: Routes = [
-  {
-    path: '',
-    component: JourneyFormPage
-  }
+  { path: ':id', component: JourneyFormPage },
+  { path: '', component: JourneyFormPage }
 ];
 
 @NgModule({

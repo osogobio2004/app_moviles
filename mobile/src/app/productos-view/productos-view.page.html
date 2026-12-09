@@ -1,5 +1,5 @@
 <ion-header>
-  <ion-toolbar color="personalizado">
+  <ion-toolbar color="lovequest">
     <ion-buttons slot="start">
       <ion-back-button defaultHref="/tabs/productos"></ion-back-button>
     </ion-buttons>
@@ -23,15 +23,15 @@
       <p *ngIf="mensajeImagen" role="status">{{ mensajeImagen }}</p>
       <p>Marca: {{ detalle.marca?.nombre || 'Sin marca' }}</p>
       <p>Proveedor: {{ detalle.proveedor?.nombre || 'Sin proveedor' }}</p>
-      <h2>Categorías</h2>
+      <h2>CategorÃ­as</h2>
       <ul *ngIf="detalle.categorias?.length; else sinCategorias">
         <li *ngFor="let enlace of detalle.categorias">{{ enlace.categorias_id.nombre }}</li>
       </ul>
-      <ng-template #sinCategorias><p>Sin categorías asignadas.</p></ng-template>
+      <ng-template #sinCategorias><p>Sin categorÃ­as asignadas.</p></ng-template>
       <ion-list>
         <ion-item>
           <ion-label class="ion-text-wrap">
-            <p>Descripción</p>
+            <p>DescripciÃ³n</p>
             <h2>{{ detalle.descripcion }}</h2>
           </ion-label>
         </ion-item>

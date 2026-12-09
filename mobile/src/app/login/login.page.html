@@ -1,48 +1,64 @@
 <ion-header>
-  <ion-toolbar color="personalizado">
+  <ion-toolbar color="lovequest">
     <ion-title>Iniciar sesión</ion-title>
+    <ion-buttons slot="end">
+      <ion-button fill="outline" color="light" size="small" routerLink="/registro">
+        Registrarse
+      </ion-button>
+    </ion-buttons>
   </ion-toolbar>
 </ion-header>
 
 <ion-content class="ion-padding">
-  <form [formGroup]="form" (ngSubmit)="ingresar()">
-    <ion-input
-      label="Correo"
-      labelPlacement="stacked"
-      type="email"
-      autocomplete="username"
-      formControlName="email"
-      placeholder="correo@ejemplo.com"
-    ></ion-input>
+  <div class="login-logo-contenedor">
+    <img
+      src="assets/img/lovequest-logo.png"
+      alt="LoveQuest - Sube de nivel tu historia juntos"
+      class="login-logo"
+    />
+  </div>
 
-    <ion-input
-      label="Contraseña"
-      labelPlacement="stacked"
-      type="password"
-      autocomplete="current-password"
-      formControlName="password"
-      placeholder="********"
-    ></ion-input>
+  <ion-card class="login-tarjeta">
+    <ion-card-header>
+      <ion-card-title class="ion-text-center">Iniciar sesión</ion-card-title>
+    </ion-card-header>
+    <ion-card-content>
+      <form [formGroup]="form" (ngSubmit)="ingresar()">
+        <ion-input
+          label="Correo"
+          labelPlacement="stacked"
+          type="email"
+          autocomplete="username"
+          formControlName="email"
+          placeholder="correo@ejemplo.com"
+        ></ion-input>
 
-    <ion-note color="danger" *ngIf="form.touched && form.invalid">
-      Escribe un correo válido y tu contraseña.
-    </ion-note>
+        <ion-input
+          label="Contraseña"
+          labelPlacement="stacked"
+          type="password"
+          autocomplete="current-password"
+          formControlName="password"
+          placeholder="********"
+        ></ion-input>
 
-    <p *ngIf="mensaje" role="status" class="ion-text-danger">{{ mensaje }}</p>
+        <ion-note color="danger" *ngIf="form.touched && form.invalid">
+          Escribe un correo válido y tu contraseña.
+        </ion-note>
 
-    <ion-button
-      fill="solid"
-      color="personalizado"
-      expand="block"
-      type="submit"
-      [disabled]="enviando"
-      class="ion-margin-top"
-    >
-      {{ enviando ? 'Ingresando...' : 'Ingresar' }}
-    </ion-button>
-  </form>
+        <p *ngIf="mensaje" role="status" class="login-error">{{ mensaje }}</p>
 
-  <p class="ion-text-center ion-margin-top">
-    <a routerLink="/registro">¿No tienes cuenta? Crear cuenta</a>
-  </p>
+        <ion-button
+          fill="solid"
+          color="danger"
+          expand="block"
+          type="submit"
+          [disabled]="enviando"
+          class="ion-margin-top"
+        >
+          {{ enviando ? 'Ingresando...' : 'Iniciar Sesión' }}
+        </ion-button>
+      </form>
+    </ion-card-content>
+  </ion-card>
 </ion-content>

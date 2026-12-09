@@ -1,9 +1,9 @@
 <ion-header>
-  <ion-toolbar>
-    <ion-title>{{ isEdit ? 'Editar Perfil' : 'Nuevo Perfil' }}</ion-title>
-    <ion-buttons slot="end">
-      <ion-button (click)="closeModal()">Cerrar</ion-button>
+  <ion-toolbar color="lovequest">
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/tabs/perfil"></ion-back-button>
     </ion-buttons>
+    <ion-title>{{ isEdit ? 'Editar Perfil' : 'Nuevo Perfil' }}</ion-title>
   </ion-toolbar>
 </ion-header>
 
@@ -16,72 +16,41 @@
   <form *ngIf="!loading" [formGroup]="profileForm" (ngSubmit)="saveProfile()">
     <ion-list>
       <section class="avatar-picker-section ion-margin-bottom">
-        <h2 style="font-size: 1rem; font-weight: 600; margin-bottom: 4px;">Foto de Avatar</h2>
-        <label for="avatar-archivo" style="font-size: 0.85rem; color: var(--ion-color-step-600, #666); display: block; margin-bottom: 6px;">
-          Selecciona una imagen de avatar desde tu dispositivo:
-        </label>
+        <h2>Foto de Avatar</h2>
+        <label for="avatar-archivo">Selecciona una imagen desde tu dispositivo:</label>
         <input id="avatar-archivo" type="file" accept="image/*" (change)="onAvatarSeleccionada($event)" [disabled]="saving">
-        <p *ngIf="isEdit" style="font-size: 0.8rem; color: var(--ion-color-step-500, #777); margin-top: 4px;">
-          Si no seleccionas otra foto, se conservará la actual.
-        </p>
-        <p *ngIf="mensajeAvatar" role="status" style="color: var(--ion-color-danger, #eb445a); font-size: 0.85rem;">
-          {{ mensajeAvatar }}
-        </p>
+        <p *ngIf="isEdit">Si no seleccionas otra foto, se conservará la actual.</p>
+        <p *ngIf="mensajeAvatar" role="status">{{ mensajeAvatar }}</p>
         <div *ngIf="avatarUrl" class="avatar-preview-box">
           <img [src]="avatarUrl" alt="Vista previa del avatar" class="avatar-preview">
         </div>
       </section>
 
       <ion-item>
-        <ion-label position="stacked">Apodo / Nickname *</ion-label>
-        <ion-input
-          type="text"
-          formControlName="nickname"
-          placeholder="Ej. Alex"
-        ></ion-input>
+        <ion-input label="Usuario / Apodo *" labelPlacement="stacked" type="text" formControlName="nickname" maxlength="50"></ion-input>
       </ion-item>
-      <div *ngIf="getError('nickname')" class="validation-error" style="color: var(--ion-color-danger, #eb445a); padding: 4px 16px; font-size: 0.85rem;">
-        {{ getError('nickname') }}
-      </div>
+      <ion-note color="danger" *ngIf="getError('nickname') as error">{{ error }}</ion-note>
 
       <ion-item>
-        <ion-label position="stacked">Fecha de Nacimiento *</ion-label>
-        <ion-input
-          type="date"
-          formControlName="birthdate"
-        ></ion-input>
-      </ion-item>
-      <div *ngIf="getError('birthdate')" class="validation-error" style="color: var(--ion-color-danger, #eb445a); padding: 4px 16px; font-size: 0.85rem;">
-        {{ getError('birthdate') }}
-      </div>
-
-      <ion-item>
-        <ion-label position="stacked">O ingresa URL directa de avatar (opcional)</ion-label>
-        <ion-input
-          type="text"
-          formControlName="avatar"
-          placeholder="Ej. https://example.com/avatar.png"
-        ></ion-input>
+        <ion-input label="Apellido Paterno" labelPlacement="stacked" type="text" formControlName="last_name" maxlength="50"></ion-input>
       </ion-item>
 
       <ion-item>
-        <ion-label position="stacked">ID de Pareja (Couple) *</ion-label>
-        <ion-input
-          type="number"
-          formControlName="couidfk"
-          placeholder="1"
-        ></ion-input>
+        <ion-input label="Fecha de Nacimiento *" labelPlacement="stacked" type="date" formControlName="birthdate"></ion-input>
       </ion-item>
-      <div *ngIf="getError('couidfk')" class="validation-error" style="color: var(--ion-color-danger, #eb445a); padding: 4px 16px; font-size: 0.85rem;">
-        {{ getError('couidfk') }}
-      </div>
+      <ion-note color="danger" *ngIf="getError('birthdate') as error">{{ error }}</ion-note>
+
+      <ion-item>
+        <ion-select label="Género (opcional)" labelPlacement="stacked" formControlName="gender" interface="popover">
+          <ion-select-option value="">Sin especificar</ion-select-option>
+          <ion-select-option value="Masculino">Masculino</ion-select-option>
+          <ion-select-option value="Femenino">Femenino</ion-select-option>
+        </ion-select>
+      </ion-item>
     </ion-list>
 
-    <div class="ion-margin-top">
-      <ion-button expand="block" type="submit" [disabled]="saving">
-        <ion-spinner *ngIf="saving" name="crescent" slot="start"></ion-spinner>
-        {{ saving ? 'Guardando perfil...' : (isEdit ? 'Actualizar Perfil' : 'Guardar Perfil') }}
-      </ion-button>
-    </div>
+    <ion-button fill="solid" color="danger" expand="block" type="submit" class="ion-margin-top" [disabled]="saving || loading">
+      {{ saving ? 'Guardando...' : (isEdit ? 'Actualizar' : 'Guardar') }}
+    </ion-button>
   </form>
 </ion-content>

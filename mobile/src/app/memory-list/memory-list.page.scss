@@ -1,4 +1,75 @@
-.boton-producto {
-  --border-radius: 12px;
-  font-weight: bold;
+.barra-memorias {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.barra-memorias ion-searchbar {
+  flex: 1;
+  padding: 0;
+}
+
+.selector-orden {
+  max-width: 115px;
+}
+
+.album-memorias {
+  border-top: 3px solid var(--ion-color-primary);
+}
+
+.tarjeta-memoria {
+  background: var(--ion-background-color);
+  border: 1px solid rgba(139, 92, 246, 0.22);
+  border-radius: 12px;
+  padding: 6px;
+  margin: 4px;
+  cursor: pointer;
+}
+
+.memoria-top,
+.memoria-bottom {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.memoria-fecha {
+  font-size: 11px;
+  color: var(--ion-color-medium);
+}
+
+.memoria-titulo {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--ion-text-color);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  flex: 1;
+}
+
+.memoria-img-box {
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  background: var(--ion-card-background);
+  border-radius: 8px;
+  margin: 4px 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.memoria-img-box img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.btn-mini {
+  --padding-start: 2px;
+  --padding-end: 2px;
+  height: 24px;
+  min-height: 24px;
+  margin: 0;
 }

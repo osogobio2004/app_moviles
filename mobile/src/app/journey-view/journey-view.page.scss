@@ -1,1 +1,7 @@
-/* Styles for journey-view */
+.destino-imagen {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  max-height: 240px;
+  object-fit: cover;
+  display: block;
+}

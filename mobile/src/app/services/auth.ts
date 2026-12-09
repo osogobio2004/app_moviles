@@ -33,10 +33,20 @@ export class AuthService {
     this.guardar(response.data.data);
   }
 
-  async registrar(email: string, password: string, nombre: string): Promise<void> {
+  async registrar(email: string, password: string, nombre: string, apellido = ''): Promise<void> {
     await axios.post(environment.apiUrl + '/users/register', {
-      email: email.trim(), password, first_name: nombre.trim()
+      email: email.trim(),
+      password,
+      first_name: nombre.trim(),
+      ...(apellido.trim() ? { last_name: apellido.trim() } : {})
     });
+  }
+
+  async usuarioActual(): Promise<{ id: string; first_name?: string; last_name?: string; email?: string }> {
+    const response = await this.cliente.get<{ data: { id: string; first_name?: string; last_name?: string; email?: string } }>('/users/me', {
+      params: { fields: 'id,first_name,last_name,email' }
+    });
+    return response.data.data;
   }
 
   activa(): boolean {

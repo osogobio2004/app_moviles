@@ -15,42 +15,229 @@
   font-display: swap;
 }
 
-/* Opcional: Young Serif para títulos o usos específicos */
-@font-face {
-  font-family: 'Young Serif';
-  src: url('/assets/font/YoungSerif-Regular.ttf') format('truetype');
-  font-weight: 400;
-  font-style: normal;
-  font-display: swap;
-}
-
-/* 2. Establecer 'Lato' como la fuente principal de toda la aplicación */
+/* 2. Variables globales y paleta oficial LoveQuest */
 :root {
   --ion-font-family: 'Lato', sans-serif;
-  --ion-color-personalizado: #686090;
-  --ion-color-personalizado-rgb: 104, 96, 144;
-  --ion-color-personalizado-contrast: #ffffff;
-  --ion-color-personalizado-contrast-rgb: 255, 255, 255;
-  --ion-color-personalizado-shade: #5c547f;
-  --ion-color-personalizado-tint: #77709b;
+
+  /* Fondo general modo oscuro LoveQuest */
+  --ion-background-color: #0F1117;
+  --ion-background-color-rgb: 15, 17, 23;
+  --ion-text-color: #F8FAFC;
+  --ion-text-color-rgb: 248, 250, 252;
+  --ion-card-background: #1B1F2B;
+  --ion-item-background: #1B1F2B;
+  --ion-toolbar-background: #1B1F2B;
+  --ion-tab-bar-background: #1B1F2B;
+
+  /* Primario 1: Amatista Aventura (color="primary" o color="amatista") */
+  --ion-color-primary: #8B5CF6;
+  --ion-color-primary-rgb: 139, 92, 246;
+  --ion-color-primary-contrast: #FFFFFF;
+  --ion-color-primary-contrast-rgb: 255, 255, 255;
+  --ion-color-primary-shade: #7A51D8;
+  --ion-color-primary-tint: #976CF7;
+
+  /* Primario 2: Coral Romance (color="danger" / acción principal) */
+  --ion-color-danger: #F43F5E;
+  --ion-color-danger-rgb: 244, 63, 94;
+  --ion-color-danger-contrast: #FFFFFF;
+  --ion-color-danger-contrast-rgb: 255, 255, 255;
+  --ion-color-danger-shade: #D73753;
+  --ion-color-danger-tint: #F5526E;
+
+  /* Secundario: Oro Experiencia (color="warning" / logros y XP) */
+  --ion-color-warning: #F59E0B;
+  --ion-color-warning-rgb: 245, 158, 11;
+  --ion-color-warning-contrast: #0F1117;
+  --ion-color-warning-contrast-rgb: 15, 17, 23;
+  --ion-color-warning-shade: #D88B0A;
+  --ion-color-warning-tint: #F6A823;
+
+  /* Secundario: Gris Niebla (color="medium" / metadatos e iconos inactivos) */
+  --ion-color-medium: #94A3B8;
+  --ion-color-medium-rgb: 148, 163, 184;
+  --ion-color-medium-contrast: #0F1117;
+  --ion-color-medium-contrast-rgb: 15, 17, 23;
+  --ion-color-medium-shade: #828FA2;
+  --ion-color-medium-tint: #9FACBF;
+
+  /* Color personalizado de marca LoveQuest (color="lovequest") */
+  --ion-color-lovequest: #8B5CF6;
+  --ion-color-lovequest-rgb: 139, 92, 246;
+  --ion-color-lovequest-contrast: #FFFFFF;
+  --ion-color-lovequest-contrast-rgb: 255, 255, 255;
+  --ion-color-lovequest-shade: #7A51D8;
+  --ion-color-lovequest-tint: #976CF7;
 }
 
-/* 3. Clase para vincular el color personalizado de Ionic */
+/* 3. Clase para vincular el color personalizado de marca LoveQuest */
+.ion-color-lovequest {
+  --ion-color-base: var(--ion-color-lovequest);
+  --ion-color-base-rgb: var(--ion-color-lovequest-rgb);
+  --ion-color-contrast: var(--ion-color-lovequest-contrast);
+  --ion-color-contrast-rgb: var(--ion-color-lovequest-contrast-rgb);
+  --ion-color-shade: var(--ion-color-lovequest-shade);
+  --ion-color-tint: var(--ion-color-lovequest-tint);
+}
+
+/* Alias de compatibilidad para componentes que usen color="personalizado" */
 .ion-color-personalizado {
-  --ion-color-base: var(--ion-color-personalizado);
-  --ion-color-base-rgb: var(--ion-color-personalizado-rgb);
-  --ion-color-contrast: var(--ion-color-personalizado-contrast);
-  --ion-color-contrast-rgb: var(--ion-color-personalizado-contrast-rgb);
-  --ion-color-shade: var(--ion-color-personalizado-shade);
-  --ion-color-tint: var(--ion-color-personalizado-tint);
+  --ion-color-base: var(--ion-color-lovequest);
+  --ion-color-base-rgb: var(--ion-color-lovequest-rgb);
+  --ion-color-contrast: var(--ion-color-lovequest-contrast);
+  --ion-color-contrast-rgb: var(--ion-color-lovequest-contrast-rgb);
+  --ion-color-shade: var(--ion-color-lovequest-shade);
+  --ion-color-tint: var(--ion-color-lovequest-tint);
+}
+
+/* 4. Jerarquía tipográfica, tarjetas y controles táctiles LoveQuest */
+ion-toolbar ion-title {
+  font-size: 22px;
+  font-weight: 700;
+}
+
+ion-card {
+  --background: var(--ion-card-background);
+  --color: var(--ion-text-color);
+  border: 1px solid rgba(139, 92, 246, 0.16);
+  border-radius: 12px;
+}
+
+ion-card-title {
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--ion-text-color);
+}
+
+ion-card-subtitle {
+  font-size: 12px;
+  color: var(--ion-color-medium);
+}
+
+ion-button {
+  --border-radius: 12px;
+  font-weight: 700;
+  font-size: 13px;
+}
+
+ion-button:not([size="small"]):not(.btn-mini) {
+  min-height: 44px;
+}
+
+ion-input,
+ion-textarea,
+ion-select {
+  font-size: 14px;
+}
+
+ion-searchbar {
+  --background: var(--ion-card-background);
+  --color: var(--ion-text-color);
+  --placeholder-color: var(--ion-color-medium);
+  --icon-color: var(--ion-color-medium);
+  --border-radius: 12px;
+}
+
+/* 5. Encabezado HUD compartido (Inicio, Misiones, Memorias, Lugares) */
+.cabecera-usuario {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.avatar-usuario {
+  width: 64px;
+  height: 64px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  border: 2px solid var(--ion-color-primary);
+  background: var(--ion-background-color);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.avatar-usuario img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.info-usuario {
+  flex: 1;
+  min-width: 0;
+}
+
+.info-usuario h2 {
+  margin: 0 0 6px;
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--ion-text-color);
+}
+
+.texto-nivel {
+  margin: 6px 0 0;
+  font-size: 12px;
+  color: var(--ion-color-medium);
+}
+
+/* 6. Clases utilitarias para formularios e imágenes (sin estilos en línea) */
+.form-section-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.form-section-title {
+  font-size: 18px;
+  font-weight: 700;
+  margin-bottom: 4px;
+  color: var(--ion-text-color);
+}
+
+.form-file-label {
+  display: block;
+  margin-bottom: 6px;
+  font-size: 14px;
+  color: var(--ion-color-medium);
+}
+
+.form-helper-text {
+  font-size: 12px;
+  color: var(--ion-color-medium);
+  margin-top: 4px;
+}
+
+.form-error-text {
+  color: var(--ion-color-danger);
+  font-size: 12px;
+  padding: 4px 16px;
+}
+
+.form-preview-img {
+  max-width: 100%;
+  max-height: 220px;
+  border-radius: 12px;
+  object-fit: cover;
+  border: 1px solid rgba(139, 92, 246, 0.25);
 }
 
 .boton-producto {
   --border-radius: 12px;
-  font-weight: bold;
+  font-weight: 700;
 }
 
 ion-menu {
   --width: 260px;
+  --background: var(--ion-background-color);
+}
+
+ion-menu ion-list-header {
+  color: var(--ion-color-warning);
+  font-weight: 700;
+  font-size: 12px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
 }
 

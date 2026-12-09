@@ -1,65 +1,61 @@
 <ion-header>
-  <ion-toolbar>
+  <ion-toolbar color="lovequest">
     <ion-buttons slot="start">
-      <ion-back-button defaultHref="/mission-list"></ion-back-button>
+      <ion-back-button defaultHref="/tabs/misiones"></ion-back-button>
     </ion-buttons>
-    <ion-title>Detalle de Misión</ion-title>
+    <ion-title>Detalle de misión</ion-title>
+    <ion-buttons slot="end" *ngIf="mission as m">
+      <ion-button fill="solid" color="warning" [routerLink]="['/tabs/misiones/formulario', m.misid]" aria-label="Editar misión">
+        <ion-icon slot="icon-only" name="pencil"></ion-icon>
+      </ion-button>
+      <ion-button fill="solid" color="danger" (click)="confirmarEliminar()" [disabled]="procesando" aria-label="Eliminar misión">
+        <ion-icon slot="icon-only" name="trash"></ion-icon>
+      </ion-button>
+    </ion-buttons>
   </ion-toolbar>
 </ion-header>
 
-<ion-content>
+<ion-content class="ion-padding">
   <ion-text color="danger" *ngIf="errorMessage">
     <p class="ion-padding">{{ errorMessage }}</p>
   </ion-text>
 
-  <ion-card *ngIf="mission as detail">
+  <ion-card *ngIf="mission as m">
     <ion-card-header>
-      <ion-card-title>{{ detail.title }}</ion-card-title>
-      <ion-card-subtitle>Misión #{{ detail.misid }}</ion-card-subtitle>
+      <ion-card-title>{{ m.title }}</ion-card-title>
+      <ion-card-subtitle>
+        {{ getCategoryName(m.catidfk) }} (+{{ getCategoryXp(m.catidfk) }} XP) · {{ getStatusDescription(m.staidfk) }}
+      </ion-card-subtitle>
     </ion-card-header>
 
     <ion-card-content>
-      <ion-list>
-        <ion-item>
-          <ion-label class="ion-text-wrap">
-            <p>Detalles</p>
-            <h2>{{ detail.details || 'Sin detalles adicionales' }}</h2>
-          </ion-label>
-        </ion-item>
+      <p *ngIf="m.details">{{ m.details }}</p>
+      <p class="ion-margin-top">
+        <strong>Fecha límite:</strong> {{ m.deadline | date:'dd/MM/yyyy' }}
+      </p>
 
-        <ion-item *ngIf="detail.catidfk">
-          <ion-label>
-            <p>Categoría</p>
-            <h2>{{ getCategoryName(detail.catidfk) }}</h2>
-          </ion-label>
-        </ion-item>
-
-        <ion-item *ngIf="detail.staidfk">
-          <ion-label>
-            <p>Estado</p>
-            <h2>{{ getStatusDescription(detail.staidfk) }}</h2>
-          </ion-label>
-        </ion-item>
-
-        <ion-item>
-          <ion-label>
-            <p>ID de Pareja</p>
-            <h2>{{ detail.couidfk }}</h2>
-          </ion-label>
-        </ion-item>
-
-        <ion-item>
-          <ion-label>
-            <p>Fecha límite</p>
-            <h2 *ngIf="detail.deadline; else noDate">
-              {{ detail.deadline | date:'yyyy-MM-dd HH:mm' }}
-            </h2>
-            <ng-template #noDate>
-              <h2>Sin fecha límite establecida</h2>
-            </ng-template>
+      <h3 class="ion-margin-top">Pasos</h3>
+      <p *ngIf="!pasos.length">Esta misión no tiene pasos registrados.</p>
+      <ion-list *ngIf="pasos.length">
+        <ion-item *ngFor="let paso of pasos" button (click)="togglePaso(paso)">
+          <ion-checkbox slot="start" [checked]="!!paso.is_done"></ion-checkbox>
+          <ion-label class="ion-text-wrap" [class.paso-completado]="paso.is_done">
+            {{ paso.order_num }}.- {{ paso.instruction }}
           </ion-label>
         </ion-item>
       </ion-list>
+
+      <ion-button
+        *ngIf="!estaCompletada"
+        fill="solid"
+        color="danger"
+        expand="block"
+        class="ion-margin-top"
+        (click)="completarMision()"
+        [disabled]="procesando"
+      >
+        Completar misión (+{{ getCategoryXp(m.catidfk) }} XP)
+      </ion-button>
     </ion-card-content>
   </ion-card>
 </ion-content>

@@ -7,9 +7,22 @@ import { environment } from '../../environments/environment';
 export interface Profile {
   proid: number;
   nickname: string;
+  last_name?: string | null;
   birthdate: string;
+  gender?: 'Masculino' | 'Femenino' | null;
   avatar: string | null;
-  couidfk: number;
+  user_id?: string | null;
+  couidfk: number | null;
+}
+
+export interface ProfileCrear {
+  nickname: string;
+  last_name?: string | null;
+  birthdate: string;
+  gender?: 'Masculino' | 'Femenino' | null;
+  avatar?: string | null;
+  user_id: string;
+  couidfk: number | null;
 }
 
 @Injectable({ providedIn: 'root' })
@@ -62,5 +75,34 @@ export class ProfileService {
     return defer(() => this.auth.cliente.get<{ data: { count: string | number }[] }>(this.url, {
       params: { 'aggregate[count]': '*', ...this.filtro(busqueda) }
     })).pipe(map(response => Number(response.data.data[0]?.count ?? 0)));
+  }
+
+  async miPerfil(userId: string): Promise<Profile | null> {
+    const response = await this.auth.cliente.get<{ data: Profile[] }>(this.url, {
+      params: { 'filter[user_id][_eq]': userId, limit: 1 }
+    });
+    return response.data.data[0] ?? null;
+  }
+
+  async crearPerfil(datos: ProfileCrear): Promise<Profile> {
+    const response = await this.auth.cliente.post<{ data: Profile }>(this.url, datos, {
+      headers: { 'Content-Type': 'application/json' }
+    });
+    return response.data.data;
+  }
+
+  async companero(couid: number, miProid: number): Promise<Profile | null> {
+    const response = await this.auth.cliente.get<{ data: Profile[] }>(this.url, {
+      params: {
+        filter: JSON.stringify({
+          _and: [
+            { couidfk: { _eq: couid } },
+            { proid: { _neq: miProid } }
+          ]
+        }),
+        limit: 1
+      }
+    });
+    return response.data.data[0] ?? null;
   }
 }

@@ -1,29 +1,103 @@
-<app-toolbar nombre="Recuerdos"></app-toolbar>
+<app-toolbar nombre="Memorias" color="lovequest">
+  <ion-buttons slot="end">
+    <ion-button fill="solid" color="danger" routerLink="/tabs/recuerdos/formulario" aria-label="Crear recuerdo">
+      <ion-icon slot="icon-only" name="camera"></ion-icon>
+    </ion-button>
+  </ion-buttons>
+</app-toolbar>
 
-<ion-content>
-    <ion-searchbar [value]="busqueda" [debounce]="300" (ionInput)="handleInput($event)" placeholder="Buscar recuerdos" aria-label="Buscar recuerdos"></ion-searchbar>
-  <p class="ion-padding" *ngIf="total === 0">No se encontraron recuerdos.</p>
-  <ion-list>
-    <ion-item *ngFor="let memory of memories">
-      <ion-label class="ion-text-wrap">
-        <h2>{{ memory.favorite ? '⭐ ' : '' }}{{ memory.note }}</h2>
-        <p><strong>Fecha:</strong> {{ memory.captured_at | date:'yyyy-MM-dd HH:mm' }}</p>
-        <p *ngIf="memory.favorite"><ion-badge color="warning">Favorito</ion-badge></p>
-      </ion-label>
+<ion-content class="ion-padding">
+  <!-- Cabecera de usuario y XP (Wireframes Pág. 13, 15) -->
+  <ion-card *ngIf="estado.perfil as perfil">
+    <ion-card-content class="cabecera-usuario">
+      <ion-avatar class="avatar-usuario">
+        <img *ngIf="avatarUrl" [src]="avatarUrl" alt="Avatar" />
+        <ion-icon *ngIf="!avatarUrl" name="person-circle" size="large"></ion-icon>
+      </ion-avatar>
+      <div class="info-usuario">
+        <h2>{{ perfil.nickname }}</h2>
+        <ion-progress-bar [value]="estado.progresoXp" color="danger"></ion-progress-bar>
+        <p class="texto-nivel">
+          {{ estado.pareja?.total_xp ?? 0 }} xp
+          <span *ngIf="estado.nivelActual as nivel">· nv. {{ nivel.ranid }} {{ nivel.title }}</span>
+        </p>
+      </div>
+    </ion-card-content>
+  </ion-card>
 
-      <ion-button fill="clear" color="warning" (click)="editMemory(memory.memid)" title="Editar">
-        <ion-icon slot="icon-only" name="pencil"></ion-icon>
-      </ion-button>
+  <!-- Barra de búsqueda y filtros (Fecha / A-Z / Favoritos) -->
+  <div class="barra-memorias">
+    <ion-searchbar
+      [value]="busqueda"
+      [debounce]="300"
+      (ionInput)="handleInput($event)"
+      placeholder="Buscar memoria"
+      aria-label="Buscar memoria"
+    ></ion-searchbar>
+    <ion-select
+      [value]="orden"
+      interface="popover"
+      aria-label="Ordenar memorias"
+      (ionChange)="cambiarOrden($event.detail.value)"
+      class="selector-orden"
+    >
+      <ion-select-option value="fecha">Fecha</ion-select-option>
+      <ion-select-option value="az">A-Z</ion-select-option>
+      <ion-select-option value="favoritos">Favoritos</ion-select-option>
+    </ion-select>
+  </div>
 
-      <ion-button fill="clear" color="primary" [routerLink]="['/memory-view', memory.memid]" title="Ver detalle">
-        <ion-icon slot="icon-only" name="eye"></ion-icon>
-      </ion-button>
+  <!-- Contenedor principal de Álbum -->
+  <ion-card class="album-memorias">
+    <ion-card-content>
+      <p *ngIf="total === 0" class="ion-text-center ion-padding">
+        Aún no hay memorias creadas
+      </p>
 
-      <ion-button fill="clear" color="danger" (click)="confirmarEliminar(memory.memid, memory.note)" title="Eliminar">
-        <ion-icon slot="icon-only" name="trash"></ion-icon>
-      </ion-button>
-    </ion-item>
-  </ion-list>
+      <ion-grid *ngIf="memories.length" class="ion-no-padding">
+        <ion-row>
+          <ion-col size="4" *ngFor="let m of memories">
+            <div class="tarjeta-memoria" (click)="verDetalle(m.memid)">
+              <div class="memoria-top">
+                <span class="memoria-fecha">{{ m.captured_at | date:'yyyy-MM-dd' }}</span>
+                <ion-button
+                  fill="clear"
+                  size="small"
+                  class="btn-mini"
+                  (click)="alternarFavorito($event, m)"
+                  aria-label="Marcar favorito"
+                >
+                  <ion-icon
+                    slot="icon-only"
+                    [name]="m.favorite ? 'heart' : 'heart-outline'"
+                    [color]="m.favorite ? 'danger' : 'light'"
+                  ></ion-icon>
+                </ion-button>
+              </div>
+
+              <div class="memoria-img-box">
+                <img *ngIf="miniaturas[m.memid]" [src]="miniaturas[m.memid]" [alt]="m.title || 'Recuerdo'" />
+                <ion-icon *ngIf="!miniaturas[m.memid]" name="image" size="large" color="medium"></ion-icon>
+              </div>
+
+              <div class="memoria-bottom">
+                <span class="memoria-titulo">{{ m.title || 'Sin título' }}</span>
+                <ion-button
+                  fill="clear"
+                  size="small"
+                  class="btn-mini"
+                  (click)="editar($event, m.memid)"
+                  aria-label="Editar recuerdo"
+                >
+                  <ion-icon slot="icon-only" name="pencil" color="light"></ion-icon>
+                </ion-button>
+              </div>
+            </div>
+          </ion-col>
+        </ion-row>
+      </ion-grid>
+    </ion-card-content>
+  </ion-card>
 
   <app-paginacion
     [total]="total"
@@ -32,10 +106,4 @@
     [maxPaginasVisibles]="5"
     (paginaCambio)="cambiarPagina($event)"
   ></app-paginacion>
-
-  <ion-fab slot="fixed" vertical="bottom" horizontal="center">
-    <ion-fab-button (click)="newMemory()">
-      <ion-icon name="add"></ion-icon>
-    </ion-fab-button>
-  </ion-fab>
 </ion-content>

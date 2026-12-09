@@ -1,21 +1,13 @@
 <ion-app>
   <ion-menu contentId="main" menuId="principal">
     <ion-header>
-      <ion-toolbar color="personalizado"><ion-title>Menú</ion-title></ion-toolbar>
+      <ion-toolbar color="lovequest"><ion-title>LoveQuest</ion-title></ion-toolbar>
     </ion-header>
     <ion-content>
       <ion-list>
         <ion-menu-toggle *ngFor="let enlace of enlaces" autoHide="false">
           <ion-item [routerLink]="enlace.ruta" routerDirection="root" button detail="false">
             <ion-label>{{ enlace.texto }}</ion-label>
-          </ion-item>
-        </ion-menu-toggle>
-
-        <ion-list-header><ion-label>Catálogos y ejemplos</ion-label></ion-list-header>
-        <ion-menu-toggle *ngFor="let catalogo of catalogos" autoHide="false">
-          <ion-item [routerLink]="['/tabs/catalogos', catalogo.ruta]" routerDirection="root" button detail="false">
-            <ion-icon slot="start" [name]="catalogo.icono" aria-hidden="true"></ion-icon>
-            <ion-label>{{ catalogo.titulo }}</ion-label>
           </ion-item>
         </ion-menu-toggle>
 
